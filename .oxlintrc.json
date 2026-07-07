@@ -1,0 +1,32 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript", "unicorn", "oxc", "import", "promise", "node"],
+	"categories": {
+		"correctness": "error",
+		"suspicious": "error"
+	},
+	"rules": {
+		"no-console": "off",
+		"no-shadow": "error",
+		"no-underscore-dangle": "off",
+		"no-useless-constructor": "error",
+		"typescript/no-explicit-any": "error",
+		"unicorn/prefer-node-protocol": "error",
+		"unicorn/no-array-sort": "off",
+		"unicorn/consistent-function-scoping": "off"
+	},
+	"ignorePatterns": [
+		"**/dist/**",
+		"**/coverage/**",
+		"**/node_modules/**",
+		"**/*.d.ts"
+	],
+	"overrides": [
+		{
+			"files": ["**/*.test.ts"],
+			"rules": {
+				"no-unused-vars": "off"
+			}
+		}
+	]
+}

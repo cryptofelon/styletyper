@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+  - examples/*
+
+# pnpm >= 11 re-runs dependency verification before every `pnpm run`, which can
+# recurse when scripts themselves invoke pnpm. Keep it off.
+verifyDepsBeforeRun: false
