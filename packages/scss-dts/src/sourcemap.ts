@@ -96,21 +96,19 @@ export interface SassSourceMap {
 	sourcesContent?: (string | null)[];
 }
 
-// Does a sass-map source entry refer to the .scss we're generating types for?
-function sourceIsScss(src: string | null, scssPath: string): boolean {
-	if (!src) return false;
-	let resolved = src;
+// Resolve a sass-map source entry (a `file:` URL or plain path) to an absolute
+// filesystem path; undefined for anything non-navigable (`data:`, null, …).
+function resolveSassSource(src: string | null): string | undefined {
+	if (!src) return undefined;
 	if (src.startsWith("file:")) {
 		try {
-			resolved = fileURLToPath(src);
+			return fileURLToPath(src);
 		} catch {
-			return false;
+			return undefined;
 		}
 	}
-	return (
-		path.resolve(resolved) === path.resolve(scssPath) ||
-		path.basename(resolved) === path.basename(scssPath)
-	);
+	if (src.includes(":")) return undefined; // data:, embedded-sass schemes, …
+	return path.resolve(src);
 }
 
 // Closest segment on a line with generatedColumn <= `col` (the css-modules export
@@ -127,22 +125,28 @@ function segmentAt(
 	return best;
 }
 
+/** A traced class position: where it sits, and in WHICH file (absolute path). */
+interface TracedPos extends Pos {
+	/** Absolute path of the file the position belongs to. */
+	sourcePath: string;
+}
+
 /**
- * Exact positions for nested/BEM classes via a CHAINED source map. A class
- * authored as `&__title` (or any nesting / `@extend`) isn't literal in the SCSS,
- * but the sass-compiled CSS DOES contain it as `.block__title`. We locate it in
- * the compiled CSS and trace it back to the SCSS through sass's own CSS→SCSS map
- * (`sourceMap: true`). Only positions that trace to `scssPath` itself are returned
- * (a class defined in an `@use`d partial maps to that other file — left to the
- * raw-source / file-top fallback rather than emitting a multi-source map here).
+ * Exact positions for classes that aren't literal in the source via a CHAINED
+ * source map. A class authored as `&__title` (or any nesting / `@extend`) isn't
+ * literal in the stylesheet, but the sass-compiled CSS DOES contain it as
+ * `.block__title`. We locate it in the compiled CSS and trace it back through
+ * sass's own CSS→source map (`sourceMap: true`). Positions may land in the
+ * compiled file itself OR in an `@use`d partial — both are returned with their
+ * owning file, and buildDeclarationMap emits a multi-source map so definitions
+ * jump into the partial instead of falling back to the file top.
  */
 function traceNestedPositions(
 	css: string,
 	sassMap: SassSourceMap | undefined,
 	names: string[],
-	scssPath: string,
-): Map<string, Pos> {
-	const out = new Map<string, Pos>();
+): Map<string, TracedPos> {
+	const out = new Map<string, TracedPos>();
 	if (!sassMap || names.length === 0) return out;
 	const decoded = decode(sassMap.mappings);
 	const cssPos = locateClasses(
@@ -159,8 +163,9 @@ function traceNestedPositions(
 		if (srcIdx === undefined || srcLine === undefined || srcCol === undefined) {
 			continue;
 		}
-		if (!sourceIsScss(sassMap.sources[srcIdx] ?? null, scssPath)) continue;
-		out.set(name, { line: srcLine, column: srcCol });
+		const sourcePath = resolveSassSource(sassMap.sources[srcIdx] ?? null);
+		if (!sourcePath) continue;
+		out.set(name, { line: srcLine, column: srcCol, sourcePath });
 	}
 	return out;
 }
@@ -175,13 +180,16 @@ export interface DeclarationMap {
 
 /**
  * Build a v3 declaration source map: each emitted class identifier in the `.d.ts`
- * maps back to its definition in the `.scss`, so "Go to Definition" lands in the
- * SCSS (in any editor honoring declaration maps — no IDE plugin, so plain editors
- * and AI agents benefit).
+ * maps back to its definition in the stylesheet, so "Go to Definition" lands in
+ * the source (in any editor honoring declaration maps — no IDE plugin, so plain
+ * editors and AI agents benefit).
  *
- * Flat classes are located by searching the raw SCSS directly. Nested/BEM classes
- * (not literal in the source) are resolved via the chained sass CSS→SCSS map when
- * `chained` is supplied; anything still unresolved falls back to the file top.
+ * Flat classes are located by searching the raw stylesheet directly. Classes not
+ * literal in the source (`&__x`, `@extend`, classes from `@use`d partials) are
+ * resolved via the chained sass CSS→source map when `chained` is supplied — a
+ * class defined in a partial gets the partial added to `sources` so the jump
+ * lands in the partial itself. Anything still unresolved falls back to the file
+ * top.
  */
 export function buildDeclarationMap(
 	tokens: EmittedToken[],
@@ -192,21 +200,47 @@ export function buildDeclarationMap(
 ): DeclarationMap {
 	const starts = lineStarts(scssSource);
 	const origins = [...new Set(tokens.map((t) => t.origin))];
-	// 1) Flat classes — exact, by searching the masked SCSS (no map required).
+	// 1) Flat classes — exact, by searching the masked stylesheet (no map needed).
 	const flat = locateClasses(maskNonSelectorText(scssSource), origins, starts);
-	// 2) The rest (`&__x`, `@extend`, …, not literal in source) — chained sass map.
+	// 2) The rest (`&__x`, `@extend`, partial-defined, …) — chained sass map.
 	const missing = origins.filter((o) => !flat.has(o));
 	const nested = chained
-		? traceNestedPositions(
-				chained.css,
-				chained.sassMap,
-				missing,
-				chained.scssPath,
-			)
-		: new Map<string, Pos>();
+		? traceNestedPositions(chained.css, chained.sassMap, missing)
+		: new Map<string, TracedPos>();
+
+	// Multi-source support: source 0 is always the stylesheet itself; each
+	// distinct partial a class traces into becomes an additional source, relative
+	// to the map's directory (the map sits next to the stylesheet).
+	const sources = [scssFileName];
+	const sourceIndexByPath = new Map<string, number>();
+	const ownDir = chained ? path.dirname(path.resolve(chained.scssPath)) : "";
+	if (chained) {
+		sourceIndexByPath.set(path.resolve(chained.scssPath), 0);
+	}
+	const indexOfSource = (sourcePath: string): number => {
+		const resolved = path.resolve(sourcePath);
+		const existing = sourceIndexByPath.get(resolved);
+		if (existing !== undefined) return existing;
+		const rel = path.relative(ownDir, resolved).split(path.sep).join("/");
+		const index = sources.push(rel) - 1;
+		sourceIndexByPath.set(resolved, index);
+		return index;
+	};
+
 	const TOP: Pos = { line: 0, column: 0 };
-	const posOf = (origin: string): Pos =>
-		flat.get(origin) ?? nested.get(origin) ?? TOP;
+	const posOf = (origin: string): Pos & { sourceIndex: number } => {
+		const flatPos = flat.get(origin);
+		if (flatPos) return { ...flatPos, sourceIndex: 0 };
+		const traced = nested.get(origin);
+		if (traced) {
+			return {
+				line: traced.line,
+				column: traced.column,
+				sourceIndex: indexOfSource(traced.sourcePath),
+			};
+		}
+		return { ...TOP, sourceIndex: 0 };
+	};
 
 	const maxLine = tokens.reduce((acc, t) => Math.max(acc, t.line), 0);
 	const mappings: SourceMapSegment[][] = Array.from(
@@ -218,7 +252,12 @@ export function buildDeclarationMap(
 		const pos = posOf(token.origin);
 		// [generatedColumn, sourceIndex, originalLine, originalColumn] — absolute;
 		// `encode` handles the relative VLQ delta encoding.
-		mappings[token.line].push([token.column, 0, pos.line, pos.column]);
+		mappings[token.line].push([
+			token.column,
+			pos.sourceIndex,
+			pos.line,
+			pos.column,
+		]);
 	}
 
 	// NO `sourcesContent`: TypeScript's declaration-map follower explicitly
@@ -231,7 +270,7 @@ export function buildDeclarationMap(
 	return {
 		version: 3,
 		file: dtsFileName,
-		sources: [scssFileName],
+		sources,
 		names: [],
 		mappings: encode(mappings),
 	};

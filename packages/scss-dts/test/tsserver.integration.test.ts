@@ -46,11 +46,26 @@ const SASS = [
 	"",
 ].join("\n");
 
+// Multi-source maps: a class defined in an @use'd partial jumps into the
+// partial itself (tsserver follows multi-source declaration maps natively).
+const PARTIAL = [".from-partial {", "  color: rebeccapurple;", "}", ""].join(
+	"\n",
+);
+const BADGE = [
+	'@use "./theme";',
+	"",
+	".badge {",
+	"  color: blue;",
+	"}",
+	"",
+].join("\n");
+
 const CONSUMER = [
 	'import styles from "./Card.module.scss";',
 	'import { cardFeatured } from "./Card.module.scss";',
 	'import panelStyles from "./Panel.module.css";',
 	'import chipStyles from "./Chip.module.sass";',
+	'import badgeStyles from "./Badge.module.scss";',
 	"styles.card;",
 	"styles.cardCompact;",
 	"styles.card__title;",
@@ -58,6 +73,7 @@ const CONSUMER = [
 	"styles;",
 	"panelStyles.panel;",
 	"chipStyles.chip__icon;",
+	"badgeStyles.fromPartial;",
 	"",
 ].join("\n");
 
@@ -90,6 +106,8 @@ let dir: string;
 let scssPath: string;
 let cssPath: string;
 let sassPath: string;
+let partialPath: string;
+let badgePath: string;
 let consumerPath: string;
 let server: ReturnType<typeof serverHarness.launchServer>;
 
@@ -111,13 +129,18 @@ beforeAll(async () => {
 	cssPath = path.join(dir, "Panel.module.css");
 	sassPath = path.join(dir, "Chip.module.sass");
 	consumerPath = path.join(dir, "consumer.ts");
+	partialPath = path.join(dir, "_theme.scss");
+	badgePath = path.join(dir, "Badge.module.scss");
 	writeFileSync(scssPath, SCSS);
 	writeFileSync(cssPath, CSS);
 	writeFileSync(sassPath, SASS);
+	writeFileSync(partialPath, PARTIAL);
+	writeFileSync(badgePath, BADGE);
 	writeFileSync(consumerPath, CONSUMER);
 	await generateScssDts(scssPath, { packageDir: dir });
 	await generateScssDts(cssPath, { packageDir: dir });
 	await generateScssDts(sassPath, { packageDir: dir });
+	await generateScssDts(badgePath, { packageDir: dir });
 	await disposeCompiler();
 
 	const require = createRequire(import.meta.url);
@@ -193,6 +216,14 @@ describe("native tsserver go-to-definition (no plugin, no tsconfig plugins)", ()
 		const defs = await definitionAt("chip__icon");
 		expect(defs[0].file).toBe(sassPath);
 		expect(defs[0].start.line).toBe(lineOf(SASS, "&__icon"));
+	});
+
+	it("a class defined in an @use'd partial lands in the PARTIAL (multi-source map)", async () => {
+		const defs = await definitionAt("fromPartial");
+		expect(defs[0].file).toBe(partialPath); // _theme.scss, not Badge.module.scss
+		// Chained positions point at the selector START (the `.` of `.from-partial`);
+		// flat classes in the file itself point after the dot. Cosmetic difference.
+		expect(defs[0].start).toEqual({ line: 1, offset: 1 });
 	});
 
 	it("definitionAndBoundSpan (what VS Code sends) maps too", async () => {

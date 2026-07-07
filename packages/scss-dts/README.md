@@ -176,8 +176,10 @@ Classes whose final name is **not literal in the source** — `&__title`,
 `&--active`, `@extend` output — are resolved through a **chained source map**:
 the compiled CSS contains the final class name, and sass's own CSS→SCSS map
 (`sourceMap: true`) traces it back to the exact `&__title` line in the SCSS.
-Anything genuinely untraceable (e.g. a class defined in an `@use`d partial —
-that position belongs to the *other* file) falls back to the top of the file.
+A class defined in an `@use`d **partial** traces all the way into the partial:
+the partial is added to the declaration map's `sources`, so Go-to-Definition
+lands on the selector in `_theme.scss` itself. Anything genuinely untraceable
+falls back to the top of the file.
 
 ## Cross-package `@use` resolution
 
