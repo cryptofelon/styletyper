@@ -70,6 +70,24 @@ npm i -D @anterra/typescript-plugin-scss-dts   # pnpm add -D / yarn add -D
 - Files are cached keyed by mtime with a bounded LRU, so a long-lived tsserver
   session stays fast and never grows without limit.
 
+## The file contract
+
+This plugin and the generator never import each other. They are coupled solely
+by the file convention `@anterra/scss-dts` emits and this plugin consumes:
+
+- `X.module.scss.d.ts` — sibling of the `.scss`; default export object +
+  `export const` per valid-identifier class; ends with
+  `//# sourceMappingURL=X.module.scss.d.ts.map`.
+- `X.module.scss.d.ts.map` — source map v3; `sources: ["X.module.scss"]`
+  (relative to the map's directory); one segment per emitted class identifier
+  pointing at the class's selector position in the SCSS.
+
+That contract is pinned by an integration test
+([`test/contract.test.ts`](https://github.com/AnterraGG/scss-dts/blob/main/packages/typescript-plugin-scss-dts/test/contract.test.ts))
+that generates real files with `@anterra/scss-dts` and asserts this plugin's
+remapping lands on the right `.scss` selector. Either package can be adopted,
+upgraded, or replaced independently as long as the files keep this shape.
+
 ## License
 
 [MIT](./LICENSE)

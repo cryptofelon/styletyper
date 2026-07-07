@@ -21,8 +21,9 @@ pnpm typecheck      # tsc --noEmit in every package
 pnpm check          # everything: build + lint + format + typecheck + test
 ```
 
-CI runs the same steps on Node 20/22/24, plus `publint` and
-`@arethetypeswrong/cli` against the packed tarballs.
+CI runs the same steps on Node 22/24, plus `publint` and
+`@arethetypeswrong/cli` against the packed tarballs, plus a Node 20 smoke job
+that installs the packed tarballs with plain npm and runs the CLI + `tsc`.
 
 ## Releasing
 

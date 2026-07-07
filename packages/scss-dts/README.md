@@ -1,13 +1,38 @@
 # @anterra/scss-dts
 
-Generates TypeScript types for your **SCSS/CSS modules** — `styles.button`
-autocompletes, and a typo'd or deleted class is a compile-time error.
+**Type-safe SCSS modules for TypeScript — generated automatically while you
+work.** Your `.scss` class names show up in autocomplete, a typo'd, renamed, or
+deleted class is a compile-time error, and the typings regenerate the moment
+you save a `.module.scss` — there is no codegen command to remember.
 
-A declaration generator built on a native-speed toolchain:
+<p align="center">
+  <img src="https://raw.githubusercontent.com/AnterraGG/scss-dts/main/docs/assets/demo.svg" width="720" alt="Animated demo: typing styles. shows autocomplete of SCSS class names; a typo gets a red squiggle with a TypeScript error; F12 jumps to the .button rule in the .scss file">
+</p>
+
+Three things you get:
+
+- **Actually typed** — a named export per class, not a `Record<string, string>`
+  that accepts any property name. `styles.buton` is a compile-time error with a
+  *"Did you mean 'button'?"*, in the editor and in CI.
+- **Fully automatic** — save or create a `.module.scss` while `vite dev` or
+  `scss-dts --watch` runs and its types are already there. Works with any Vite
+  app via the plugin, and with any TypeScript project at all via the CLI —
+  Next.js, webpack, esbuild, plain `tsc` — because it only writes sibling
+  `.d.ts` files; nothing hooks the bundler.
+- **Navigable** — F12 on `styles.button` lands on the `.button { … }` rule in
+  the `.scss`, via the editor companion
+  [`@anterra/typescript-plugin-scss-dts`](https://www.npmjs.com/package/@anterra/typescript-plugin-scss-dts).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/AnterraGG/scss-dts/main/docs/assets/autogen-demo.svg" width="720" alt="Animated demo: with a watcher running, saving a new Card.module.scss instantly generates Card.module.scss.d.ts in the file tree, and styles.card autocompletes in Card.tsx — no codegen command was run">
+</p>
+
+Built on a native-speed toolchain:
 [`sass-embedded`](https://www.npmjs.com/package/sass-embedded) (the Dart Sass
 compiler, shipped as a native binary; SCSS → CSS) + [Lightning
 CSS](https://lightningcss.dev/) (Rust; CSS-modules class extraction). No
-prettier, no postcss, ESM-only.
+prettier, no postcss, ESM-only. Full docs, comparison table, and compatibility
+matrix: [the repo README](https://github.com/AnterraGG/scss-dts#readme).
 
 It generates, next to each `X.module.scss`:
 

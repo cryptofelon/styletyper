@@ -6,17 +6,20 @@
 [![npm](https://img.shields.io/npm/v/%40anterra%2Ftypescript-plugin-scss-dts?label=%40anterra%2Ftypescript-plugin-scss-dts)](https://www.npmjs.com/package/@anterra/typescript-plugin-scss-dts)
 -->
 
-**Type-safe SCSS modules for TypeScript.** Your `.scss` class names show up in
-autocomplete. A typo'd, renamed, or deleted class becomes a compile-time error.
-And Go-to-Definition jumps from `styles.button` straight into the `.scss` rule.
+**Type-safe SCSS modules for TypeScript — generated automatically while you
+work.** Your `.scss` class names show up in autocomplete, a typo'd, renamed, or
+deleted class is a compile-time error, and Go-to-Definition jumps from
+`styles.button` straight into the `.scss` rule. Broken styles fail the build —
+not production.
 
 Works with **any Vite app** — React, Vue, Svelte, vanilla — via the Vite
-plugin, and with **any TypeScript project at all** via the CLI. No framework
-required, no framework assumed.
+plugin, and with **any TypeScript project at all** via the CLI's watch mode:
+Next.js, webpack, esbuild, plain `tsc`. No framework required, no manual
+codegen step, ever.
 
 <!--
-  The demo below is a self-contained animated SVG. It can be swapped for a real
-  screen recording at any time: GitHub READMEs support drag-and-drop .mp4
+  The demos below are self-contained animated SVGs. They can be swapped for
+  real screen recordings at any time: GitHub READMEs support drag-and-drop .mp4
   upload in the web editor, which hosts the video and inserts the link for you.
 -->
 <p align="center">
@@ -32,23 +35,45 @@ styles.buton;         // ❌ compile-time error — did you mean 'button'?
 // F12 on `styles.button` → Button.module.scss, the `.button { … }` rule
 ```
 
-## Why
+## Three things you get
 
-- **Broken styles fail the build, not production.** Today a typo'd class name
-  ships silently — the element just renders unstyled. With scss-dts it's a red
-  squiggle in the editor and a failed typecheck in CI.
-- **Refactor SCSS fearlessly.** Delete or rename a class and TypeScript lists
-  every usage that just broke.
-- **Zero hand-written declaration files.** The typings are generated from the
-  SCSS itself, so they never drift from the real stylesheet.
-- **Fast enough to run on every save.** Native compilers under the hood: Dart
-  Sass (via `sass-embedded`, shipped as a native binary) and Lightning CSS
-  (Rust).
+1. **Actually typed.** A named export per class — not a `Record<string, string>`
+   that accepts any property name. `styles.buton` is a compile-time error with a
+   *"Did you mean 'button'?"*, in the editor and in CI. Rename or delete a class
+   and TypeScript lists every usage that just broke.
+2. **Fully automatic.** Save — or create — a `.module.scss` while `vite dev` or
+   `scss-dts --watch` is running and its types are already there. There is no
+   codegen command to run, so there are no stale types to debug.
+3. **Navigable.** F12 on `styles.button` lands on the `.button { … }` rule in
+   the `.scss` file. That's the editor companion,
+   [`@anterra/typescript-plugin-scss-dts`](./packages/typescript-plugin-scss-dts) —
+   optional, editor-only, one `tsconfig.json` entry.
+
+Here is the automatic part, end to end — a new stylesheet is created, saved,
+and its types just appear:
+
+<p align="center">
+  <img src="./docs/assets/autogen-demo.svg" width="720" alt="Animated demo: with a watcher running, saving a new Card.module.scss instantly generates Card.module.scss.d.ts in the file tree, and styles.card autocompletes in Card.tsx — no codegen command was run">
+</p>
+
+## If you've tried to type CSS Modules before
+
+| The usual fix | Where it falls down |
+|---|---|
+| An ambient wildcard — `declare module "*.module.scss"` typed as `Record<string, string>` | **Not typing.** Every property name checks out, so `styles.buton` compiles fine and ships broken. |
+| Hand-written `.d.ts` files next to each stylesheet | **Drift.** Correct until the next person edits the SCSS. |
+| Typed codegen you run by hand | **Stale.** Real types — until someone forgets the command and the types silently stop matching the stylesheet. |
+| A loader- or bundler-specific typing integration | **Locked in.** Works inside one framework's pipeline, with the setup to match. |
+
+scss-dts is the remaining square: **actually typed** (a named export per
+class), **fully automatic** (regenerated on save while a dev server or watcher
+runs), **one line of setup**, and **not tied to a bundler** — the CLI gives
+every TypeScript project the same behavior.
 
 ## Quick start (Vite)
 
 ```sh
-npm i -D @anterra/scss-dts @anterra/typescript-plugin-scss-dts
+npm i -D @anterra/scss-dts
 ```
 
 ```ts
@@ -57,6 +82,15 @@ import { scssDts } from "@anterra/scss-dts/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({ plugins: [scssDts()] });
+```
+
+Run `vite` — typings appear next to each `*.module.scss` and stay in sync on
+save.
+
+**Want F12 to land in the `.scss`?** Add the editor companion:
+
+```sh
+npm i -D @anterra/typescript-plugin-scss-dts
 ```
 
 ```jsonc
@@ -68,9 +102,9 @@ export default defineConfig({ plugins: [scssDts()] });
 }
 ```
 
-Run `vite` — typings appear next to each `*.module.scss` and stay in sync on
-save. Set your editor to the workspace TypeScript version so the tsserver
-plugin loads.
+Then set your editor to the workspace TypeScript version (VS Code: "TypeScript:
+Select TypeScript Version" → "Use Workspace Version") so the tsserver plugin
+loads.
 
 ## Quick start (no Vite — any TypeScript project)
 
@@ -80,14 +114,31 @@ npx scss-dts src            # one-shot: types for src/**/*.module.scss
 npx scss-dts src --watch    # regenerate on save
 ```
 
-Works for any TypeScript project — the CLI never loads Vite.
+The CLI never loads Vite — it just writes sibling `.d.ts` files, so it coexists
+with whatever builds your app.
 
-## The two packages
+## Compatibility
 
-| Package | What it is | You need it when |
-|---|---|---|
-| [`@anterra/scss-dts`](./packages/scss-dts) | The **generator**: programmatic API + `scss-dts` CLI + Vite plugin (`@anterra/scss-dts/vite`). Emits `X.module.scss.d.ts` (typed class keys) and `X.module.scss.d.ts.map` (declaration source map). | Always — this produces the typings. |
-| [`@anterra/typescript-plugin-scss-dts`](./packages/typescript-plugin-scss-dts) | A **tsserver plugin**: makes "Go to Definition" follow the `.d.ts.map` into the `.scss` (TypeScript won't navigate to a non-script extension on its own). | Optional, editor-only — types/autocomplete/CI work without it. |
+| | |
+|---|---|
+| **Vite** | 5, 6, 7, or 8 (optional peer). Any framework on top — React, Vue, Svelte, Solid, vanilla — the plugin only reacts to `.module.scss` files and never rewrites your CSS. |
+| **No Vite** | The CLI (`scss-dts`, `scss-dts --watch`) works in any TypeScript project — Next.js, webpack, esbuild, Rollup, plain `tsc` — because it only writes sibling `.d.ts` files; nothing hooks the bundler. |
+| **TypeScript** | ≥ 5 for the editor plugin. The generated `.d.ts` are plain declaration files that any modern TypeScript resolves with zero config. |
+| **Node** | ≥ 20. CI smoke-tests the packed tarballs on Node 20 and runs the full toolchain on 22/24. |
+| **Package manager** | npm, pnpm, yarn, or bun — nothing package-manager-specific. |
+| **OS** | macOS, Linux, and Windows — `sass-embedded` and `lightningcss` both ship prebuilt binaries for all three. One caveat: `--watch` on Linux needs kernel ≥ 5.14 for recursive file watching; one-shot runs are unaffected. |
+| **SCSS & CSS Modules** | Dart Sass via `sass-embedded`: modern `@use`, `loadPaths`, `pkg:` URLs, and cross-package npm imports. Class extraction via Lightning CSS, with css-loader-compatible `localsConvention` — including the default camelCase aliasing of kebab-case classes. |
+| **Editors** | Anywhere tsserver runs (VS Code, Cursor, Neovim, …). VS Code needs "TypeScript: Use Workspace Version". |
+| **Monorepos** | Run the CLI per package; the Vite plugin anchors each file at its nearest `package.json` and never walks past the workspace root. |
+
+## How it works
+
+`X.module.scss` is compiled by Dart Sass (`sass-embedded`, a native binary),
+the resulting CSS-module classes are extracted by Lightning CSS (Rust), and two
+files are written next to the stylesheet: `X.module.scss.d.ts` — a named export
+per class — and `X.module.scss.d.ts.map`, a declaration source map pointing
+each class back at its selector. TypeScript picks the `.d.ts` up through its
+normal resolution; the editor plugin follows the `.d.ts.map` when you hit F12.
 
 ```
 X.module.scss ──(scss-dts: sass-embedded → Lightning CSS)──► X.module.scss.d.ts
@@ -96,23 +147,17 @@ X.module.scss ──(scss-dts: sass-embedded → Lightning CSS)──► X.modul
    editor F12 on styles.foo ◄──(typescript-plugin-scss-dts)──────────┘
 ```
 
-## The contract between the two packages
+The generator and the editor plugin never import each other — they meet only at
+those generated files, and that file contract is pinned by an integration test.
+Full details live in the
+[plugin's README](./packages/typescript-plugin-scss-dts/README.md#the-file-contract).
 
-The packages **never import each other**. They are coupled solely by the file
-convention the generator emits and the tsserver plugin consumes:
+## What's in this repo
 
-- `X.module.scss.d.ts` — sibling of the `.scss`; default export object +
-  `export const` per valid-identifier class; ends with
-  `//# sourceMappingURL=X.module.scss.d.ts.map`.
-- `X.module.scss.d.ts.map` — source map v3; `sources: ["X.module.scss"]`
-  (relative to the map's directory); one segment per emitted class identifier
-  pointing at the class's selector position in the SCSS.
-
-That contract is pinned by an integration test
-([`packages/typescript-plugin-scss-dts/test/contract.test.ts`](./packages/typescript-plugin-scss-dts/test/contract.test.ts))
-that generates real files with `@anterra/scss-dts` and asserts the plugin's
-remapping lands on the right `.scss` selector. Either package can be adopted,
-upgraded, or replaced independently as long as the files keep this shape.
+| Package | What it is | You need it when |
+|---|---|---|
+| [`@anterra/scss-dts`](./packages/scss-dts) | The product: programmatic API + `scss-dts` CLI + Vite plugin (`@anterra/scss-dts/vite`). Emits the typed `.d.ts` and its `.d.ts.map`. | Always — this produces the typings. |
+| [`@anterra/typescript-plugin-scss-dts`](./packages/typescript-plugin-scss-dts) | The editor companion: a tsserver plugin that makes Go-to-Definition follow the `.d.ts.map` into the `.scss`. | Optional, editor-only — types, autocomplete, and CI work without it. |
 
 ## Examples
 
