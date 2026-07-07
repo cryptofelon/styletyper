@@ -12,7 +12,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 22, 24]
+        # pnpm 11 (pinned via packageManager) requires Node >= 22.13, so the
+        # full toolchain runs on 22/24. Node 20 runtime support is covered by
+        # the node20-smoke job below against the packed tarball.
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v4
 
@@ -50,3 +53,45 @@ jobs:
         run: |
           pnpm exec attw --pack packages/scss-dts --profile esm-only
           pnpm exec attw --pack packages/typescript-plugin-scss-dts --profile node16
+
+      - name: Pack tarballs for the node20 smoke job
+        if: matrix.node == 22
+        run: |
+          mkdir -p /tmp/tarballs
+          pnpm --filter @anterra/scss-dts pack --out /tmp/tarballs/scss-dts.tgz
+          pnpm --filter @anterra/typescript-plugin-scss-dts pack --out /tmp/tarballs/typescript-plugin-scss-dts.tgz
+          cp -r examples/cli-only /tmp/tarballs/cli-only-example
+          rm -rf /tmp/tarballs/cli-only-example/node_modules
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.node == 22
+        with:
+          name: tarballs
+          path: /tmp/tarballs
+
+  # Verifies the published artifacts actually run on the oldest Node we claim
+  # in `engines` (>=20) — installed with plain npm, no pnpm involved.
+  node20-smoke:
+    runs-on: ubuntu-latest
+    needs: ci
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: tarballs
+          path: tarballs
+
+      - name: Install tarball into the CLI example and generate typings
+        run: |
+          cd tarballs/cli-only-example
+          rm -f src/*.module.scss.d.ts src/*.module.scss.d.ts.map
+          rm -f package.json # its workspace:* deps are meaningless outside the repo
+          npm init -y >/dev/null
+          npm i -D ../scss-dts.tgz ../typescript-plugin-scss-dts.tgz typescript@5.9.3
+          npx scss-dts src
+          test -f src/Card.module.scss.d.ts
+          test -f src/Card.module.scss.d.ts.map
+          npx tsc --noEmit -p tsconfig.json
