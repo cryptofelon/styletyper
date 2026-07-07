@@ -169,7 +169,6 @@ export interface DeclarationMap {
 	version: 3;
 	file: string;
 	sources: string[];
-	sourcesContent: string[];
 	names: string[];
 	mappings: string;
 }
@@ -222,11 +221,17 @@ export function buildDeclarationMap(
 		mappings[token.line].push([token.column, 0, pos.line, pos.column]);
 	}
 
+	// NO `sourcesContent`: TypeScript's declaration-map follower explicitly
+	// refuses maps with inlined sources (`services/sourcemaps.ts`:
+	// `if (map.sourcesContent && map.sourcesContent.some(isString)) return undefined`).
+	// Leaving it out is what makes tsserver's NATIVE Go-to-Definition follow this
+	// map into the `.scss` with no plugin and no editor setup — the stylesheet
+	// always sits next to the map, so inlining it would buy nothing anyway.
+	// Pinned by test/tsserver.integration.test.ts against a real tsserver.
 	return {
 		version: 3,
 		file: dtsFileName,
 		sources: [scssFileName],
-		sourcesContent: [scssSource],
 		names: [],
 		mappings: encode(mappings),
 	};
