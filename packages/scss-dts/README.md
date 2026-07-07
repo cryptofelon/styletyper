@@ -1,9 +1,11 @@
 # @anterra/scss-dts
 
-**Type-safe SCSS modules for TypeScript — generated automatically while you
-work.** Your `.scss` class names show up in autocomplete, a typo'd, renamed, or
-deleted class is a compile-time error, and the typings regenerate the moment
-you save a `.module.scss` — there is no codegen command to remember.
+**Type-safe CSS Modules for TypeScript — generated automatically while you
+work.** Your class names show up in autocomplete, a typo'd, renamed, or deleted
+class is a compile-time error, and the typings regenerate the moment you save —
+there is no codegen command to remember. Covers **SCSS, plain CSS, and indented
+Sass** (`*.module.{scss,css,sass}`), and **Go to Definition works in any
+tsserver editor with zero setup** — no plugin, no tsconfig edits.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/AnterraGG/scss-dts/main/docs/assets/demo.svg" width="720" alt="Animated demo: typing styles. shows autocomplete of SCSS class names; a typo gets a red squiggle with a TypeScript error; F12 jumps to the .button rule in the .scss file">
@@ -19,9 +21,10 @@ Three things you get:
   app via the plugin, and with any TypeScript project at all via the CLI —
   Next.js, webpack, esbuild, plain `tsc` — because it only writes sibling
   `.d.ts` files; nothing hooks the bundler.
-- **Navigable** — F12 on `styles.button` lands on the `.button { … }` rule in
-  the `.scss`, via the editor companion
-  [`@anterra/typescript-plugin-scss-dts`](https://www.npmjs.com/package/@anterra/typescript-plugin-scss-dts).
+- **Navigable, zero setup** — F12 on `styles.button` lands on the
+  `.button { … }` rule in the stylesheet, natively: tsserver follows the
+  generated declaration maps on its own, so there is no editor plugin to
+  install and nothing to configure.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/AnterraGG/scss-dts/main/docs/assets/autogen-demo.svg" width="720" alt="Animated demo: with a watcher running, saving a new Card.module.scss instantly generates Card.module.scss.d.ts in the file tree, and styles.card autocompletes in Card.tsx — no codegen command was run">
@@ -34,15 +37,17 @@ CSS](https://lightningcss.dev/) (Rust; CSS-modules class extraction). No
 prettier, no postcss, ESM-only. Full docs, comparison table, and compatibility
 matrix: [the repo README](https://github.com/AnterraGG/scss-dts#readme).
 
-It generates, next to each `X.module.scss`:
+It generates, next to each `X.module.scss` (or `.module.css` / `.module.sass` —
+the syntax is picked from the extension):
 
 - `X.module.scss.d.ts` — fully typed class names, so `import styles from
   "./X.module.scss"` autocompletes `styles.foo` and **type-errors** on a class
   that doesn't exist.
 - `X.module.scss.d.ts.map` — a declaration source map, so **"Go to Definition"**
-  on `styles.foo` points at the real `.scss` class. Pair it with
-  [`@anterra/typescript-plugin-scss-dts`](https://github.com/AnterraGG/scss-dts/tree/main/packages/typescript-plugin-scss-dts)
-  to make editors actually follow the jump into the `.scss`.
+  on `styles.foo` jumps to the real class selector. tsserver follows it
+  natively (the map deliberately never inlines `sourcesContent`, which
+  TypeScript refuses to follow) — pinned against a real tsserver in
+  [`test/tsserver.integration.test.ts`](https://github.com/AnterraGG/scss-dts/blob/main/packages/scss-dts/test/tsserver.integration.test.ts).
 
 Both import shapes are typed:
 
@@ -83,10 +88,10 @@ the CSS, so Vite's own CSS pipeline is untouched.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `enabledMode` | `["development", "production"]` | Which Vite modes the plugin runs in. |
-| `loadPaths` | `config.css.preprocessorOptions.scss.loadPaths` | Extra SCSS load paths for bare `@use "theme/…"` imports. |
-| `localsConvention` | `config.css.modules.localsConvention` (else `camelCase`) | Which keys are emitted — see below. Vite's function form can't be modelled; the plugin warns and falls back to `camelCase`. |
-| `silenceDeprecations` | `[]` | Dart Sass deprecation ids to silence. |
+| `enabledMode` | `["development", "production"]` | Which Vite modes the plugin runs in. Example: `["development"]` to skip generation on CI builds. |
+| `loadPaths` | `config.css.preprocessorOptions.scss.loadPaths` | Extra SCSS load paths for bare `@use "theme/…"` imports. Example: `["src/styles"]`. |
+| `localsConvention` | `config.css.modules.localsConvention` (else `camelCase`) | Which keys are emitted — see below. Example: `"camelCaseOnly"`. Vite's function form can't be modelled; the plugin warns and falls back to `camelCase`. |
+| `silenceDeprecations` | `[]` | Dart Sass deprecation ids to silence. Example: `["import", "global-builtin"]`. |
 
 The plugin `name` is `"scss-dts"` (stable, so it can be located or pruned in a
 derived Vite config).
@@ -104,12 +109,23 @@ derived Vite config).
 ```
 
 ```
-scss-dts [dir]                           # scan <cwd>/src/**/*.module.scss (default: src)
+scss-dts [dir]                           # scan <cwd>/src/**/*.module.{scss,css,sass} (default: src)
   --watch, -w                            # regenerate on change
   --load-path <p>         (repeatable)   # extra SCSS loadPaths (relative to cwd)
   --cwd <dir>                            # package root (NodePackageImporter anchor)
   --locals-convention <c>                # camelCase (default) | dashes | camelCaseOnly | dashesOnly
   --silence-deprecations <a,b,…>         # Dart Sass deprecation ids to silence
+```
+
+Examples:
+
+```sh
+scss-dts                                        # types for src/**/*.module.{scss,css,sass}
+scss-dts styles --watch                         # watch a non-default directory
+scss-dts src --load-path src/styles             # bare `@use "theme/…"` imports
+scss-dts src --cwd packages/ui                  # per-package run in a monorepo
+scss-dts src --locals-convention camelCaseOnly  # emit only the camelCased keys
+scss-dts src --silence-deprecations import      # quiet Dart Sass's @import warnings
 ```
 
 `--watch` uses `fs.watch(recursive)`: supported on macOS and Windows, and on
@@ -126,12 +142,14 @@ for (const file of await scanModuleScss("src")) {
 }
 ```
 
-- `generateScssDts(scssPath, opts)` — compile one `.module.scss` and write its
-  `.d.ts` + `.d.ts.map` (skip-if-unchanged, so watchers don't loop).
-- `extractClasses(scssPath, source, opts)` — the raw pipeline: returns the class
-  names, the compiled CSS, and sass's CSS→SCSS source map.
-- `scanModuleScss(dir)` — recursively collect `*.module.scss` (skips
+- `generateScssDts(path, opts)` — compile one `*.module.{scss,css,sass}` and
+  write its `.d.ts` + `.d.ts.map` (skip-if-unchanged, so watchers don't loop).
+- `extractClasses(path, source, opts)` — the raw pipeline: returns the class
+  names, the compiled CSS, and sass's CSS→source map.
+- `scanModuleScss(dir)` — recursively collect `*.module.{scss,css,sass}` (skips
   `node_modules`/build output).
+- `isModuleStylesheet(fileName)` / `MODULE_SUFFIXES` — the accepted-suffix
+  predicate the CLI and Vite plugin share.
 
 ## `localsConvention` semantics
 
