@@ -29,9 +29,6 @@ importers:
       '@anterra/scss-dts':
         specifier: workspace:*
         version: link:../../packages/scss-dts
-      '@anterra/typescript-plugin-scss-dts':
-        specifier: workspace:*
-        version: link:../../packages/typescript-plugin-scss-dts
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -41,9 +38,6 @@ importers:
       '@anterra/scss-dts':
         specifier: workspace:*
         version: link:../../packages/scss-dts
-      '@anterra/typescript-plugin-scss-dts':
-        specifier: workspace:*
-        version: link:../../packages/typescript-plugin-scss-dts
       sass-embedded:
         specifier: ^1.97.3
         version: 1.100.0

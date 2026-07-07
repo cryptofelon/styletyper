@@ -1,6 +1,7 @@
 {
 	"name": "@anterra/typescript-plugin-scss-dts",
 	"version": "0.1.0",
+	"private": true,
 	"type": "commonjs",
 	"description": "TypeScript language-service plugin: 'Go to Definition' on a CSS-module class member jumps to the .scss class, by following the .d.ts.map emitted by @anterra/scss-dts. Zero runtime deps (decoder bundled), no sass.",
 	"license": "MIT",

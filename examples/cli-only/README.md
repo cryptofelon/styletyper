@@ -5,11 +5,11 @@ The `scss-dts` CLI generates the typings; `tsc` and your editor consume them.
 
 - **`package.json`** — `"gen": "scss-dts src"` (one-shot) and
   `"gen:watch": "scss-dts src --watch"` (regenerate on save).
-- **`tsconfig.json`** registers `@anterra/typescript-plugin-scss-dts` so "Go to
-  Definition" on `styles.card__title` lands on the `&__title` line in
-  `Card.module.scss` (use the workspace TypeScript version in your editor).
 - **`src/Card.module.scss.d.ts`** (+ `.d.ts.map`) is committed so the typed
-  import in `src/index.ts` is visible right here on GitHub.
+  import in `src/index.ts` is visible right here on GitHub. "Go to Definition"
+  on `styles.card__title` lands on the `&__title` line in `Card.module.scss`
+  natively — tsserver follows the generated `.d.ts.map`, so there is nothing to
+  configure in your editor or tsconfig.
 
 ```sh
 pnpm install && pnpm build                 # from the repo root (builds the packages first)

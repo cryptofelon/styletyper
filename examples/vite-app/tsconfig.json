@@ -10,8 +10,7 @@
 		"noEmit": true,
 		"isolatedModules": true,
 		"skipLibCheck": true,
-		"forceConsistentCasingInFileNames": true,
-		"plugins": [{ "name": "@anterra/typescript-plugin-scss-dts" }]
+		"forceConsistentCasingInFileNames": true
 	},
 	"include": ["src", "vite.config.ts"]
 }

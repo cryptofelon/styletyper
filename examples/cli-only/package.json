@@ -10,7 +10,6 @@
 	},
 	"devDependencies": {
 		"@anterra/scss-dts": "workspace:*",
-		"@anterra/typescript-plugin-scss-dts": "workspace:*",
 		"typescript": "^5.9.3"
 	}
 }

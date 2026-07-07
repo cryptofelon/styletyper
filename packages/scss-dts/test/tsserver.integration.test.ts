@@ -48,7 +48,10 @@ const CONSUMER = [
 /** 1-based line number of the first line containing `needle`. */
 function lineOf(text: string, needle: string): number {
 	const idx = text.split("\n").findIndex((l) => l.includes(needle));
-	expect(idx, `line containing ${JSON.stringify(needle)}`).toBeGreaterThanOrEqual(0);
+	expect(
+		idx,
+		`line containing ${JSON.stringify(needle)}`,
+	).toBeGreaterThanOrEqual(0);
 	return idx + 1;
 }
 
