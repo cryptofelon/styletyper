@@ -25,10 +25,11 @@ async function writeIfChanged(file: string, content: string): Promise<boolean> {
 }
 
 /**
- * Generate `<file>.scss.d.ts` + `<file>.scss.d.ts.map` next to a `.module.scss`.
- * The `.d.ts` filename keeps the full `.scss.d.ts` form: TS resolves
- * `import "./X.module.scss"` to `X.module.scss.d.ts` via its extension-append
- * lookup, so no `allowArbitraryExtensions` flag is needed.
+ * Generate `<file>.d.ts` + `<file>.d.ts.map` next to a `*.module.{scss,css,sass}`
+ * stylesheet (syntax picked from the extension). The `.d.ts` filename keeps the
+ * full stylesheet extension (`X.module.scss.d.ts`, `X.module.css.d.ts`, …): TS
+ * resolves `import "./X.module.scss"` to `X.module.scss.d.ts` via its
+ * extension-append lookup, so no `allowArbitraryExtensions` flag is needed.
  */
 export async function generateScssDts(
 	scssPath: string,

@@ -7,7 +7,7 @@ import { disposeCompiler } from "./compiler";
 import { mapWithConcurrency } from "./concurrency";
 import { generateScssDts } from "./generate";
 import type { GenerateOptions, LocalsConvention } from "./options";
-import { scanModuleScss } from "./scan";
+import { isModuleStylesheet, scanModuleScss } from "./scan";
 
 // Cap concurrent file generation. Sass runs in one embedded process and Lightning
 // CSS is synchronous CPU work, so a moderate pool keeps the pipeline full without
@@ -17,9 +17,9 @@ const CONCURRENCY = Math.max(4, Math.min(32, availableParallelism()));
 // `scss-dts [dir] [--watch] [--load-path <p>]… [--cwd <dir>]
 //           [--locals-convention <c>] [--silence-deprecations <a,b>]`
 //
-// Defaults (run from a package dir): scans `<cwd>/src/**/*.module.scss`, anchors
-// NodePackageImporter at `<cwd>`, and uses `<cwd>/src` as the base load path.
-// Cross-package `@use "@scope/pkg/…"` resolves via Node package resolution.
+// Defaults (run from a package dir): scans `<cwd>/src/**/*.module.{scss,css,sass}`,
+// anchors NodePackageImporter at `<cwd>`, and uses `<cwd>/src` as the base load
+// path. Cross-package `@use "@scope/pkg/…"` resolves via Node package resolution.
 const { values, positionals } = parseArgs({
 	options: {
 		watch: { type: "boolean", short: "w", default: false },
@@ -70,7 +70,7 @@ async function generateAll(): Promise<void> {
 	const files = await scanModuleScss(srcDir);
 	if (files.length === 0) {
 		console.log(
-			`[scss-dts] no *.module.scss found under ${path.relative(cwd, srcDir) || "."} — nothing to do`,
+			`[scss-dts] no *.module.{scss,css,sass} found under ${path.relative(cwd, srcDir) || "."} — nothing to do`,
 		);
 		return;
 	}
@@ -78,7 +78,7 @@ async function generateAll(): Promise<void> {
 	await mapWithConcurrency(files, CONCURRENCY, generateOne);
 	const ms = Math.round(performance.now() - start);
 	console.log(
-		`[scss-dts] generated typings for ${files.length} *.module.scss file(s) in ${ms}ms`,
+		`[scss-dts] generated typings for ${files.length} *.module.{scss,css,sass} file(s) in ${ms}ms`,
 	);
 }
 
@@ -109,7 +109,7 @@ if (!values.watch) {
 	// missed). `--watch` is a convenience for editor-less workflows; Vite/HMR dev
 	// uses the plugin, and CI/build always does a one-shot full run.
 	watch(srcDir, { recursive: true }, (_event, filename) => {
-		if (!filename || !filename.toString().endsWith(".module.scss")) return;
+		if (!filename || !isModuleStylesheet(filename.toString())) return;
 		pending.add(path.resolve(srcDir, filename.toString()));
 		// Debounce bursts (editors emit several events per save), but cap the total
 		// wait so a long burst (bulk rename, `git checkout`) can't chain debounces

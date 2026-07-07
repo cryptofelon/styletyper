@@ -34,14 +34,30 @@ const SCSS = [
 	"",
 ].join("\n");
 
+// The two sibling syntaxes ride the same pipeline — prove native jumping for
+// them in the same server session.
+const CSS = [".panel {", "  color: red;", "}", ""].join("\n");
+const SASS = [
+	".chip",
+	"  color: red",
+	"",
+	"  &__icon",
+	"    width: 1em",
+	"",
+].join("\n");
+
 const CONSUMER = [
 	'import styles from "./Card.module.scss";',
 	'import { cardFeatured } from "./Card.module.scss";',
+	'import panelStyles from "./Panel.module.css";',
+	'import chipStyles from "./Chip.module.sass";',
 	"styles.card;",
 	"styles.cardCompact;",
 	"styles.card__title;",
 	"cardFeatured;",
 	"styles;",
+	"panelStyles.panel;",
+	"chipStyles.chip__icon;",
 	"",
 ].join("\n");
 
@@ -72,6 +88,8 @@ interface FileSpan {
 
 let dir: string;
 let scssPath: string;
+let cssPath: string;
+let sassPath: string;
 let consumerPath: string;
 let server: ReturnType<typeof serverHarness.launchServer>;
 
@@ -90,10 +108,16 @@ async function definitionAt(needle: string): Promise<FileSpan[]> {
 beforeAll(async () => {
 	dir = mkdtempSync(path.join(tmpdir(), "scss-dts-tsserver-"));
 	scssPath = path.join(dir, "Card.module.scss");
+	cssPath = path.join(dir, "Panel.module.css");
+	sassPath = path.join(dir, "Chip.module.sass");
 	consumerPath = path.join(dir, "consumer.ts");
 	writeFileSync(scssPath, SCSS);
+	writeFileSync(cssPath, CSS);
+	writeFileSync(sassPath, SASS);
 	writeFileSync(consumerPath, CONSUMER);
 	await generateScssDts(scssPath, { packageDir: dir });
+	await generateScssDts(cssPath, { packageDir: dir });
+	await generateScssDts(sassPath, { packageDir: dir });
 	await disposeCompiler();
 
 	const require = createRequire(import.meta.url);
@@ -157,6 +181,18 @@ describe("native tsserver go-to-definition (no plugin, no tsconfig plugins)", ()
 	it("the aggregate `styles` lands in the .scss", async () => {
 		const defs = await definitionAt("styles;");
 		expect(defs[0].file).toBe(scssPath);
+	});
+
+	it(".module.css member (panelStyles.panel) lands in the .css", async () => {
+		const defs = await definitionAt("panel;");
+		expect(defs[0].file).toBe(cssPath);
+		expect(defs[0].start).toEqual({ line: 1, offset: 2 });
+	});
+
+	it(".module.sass nested member (chipStyles.chip__icon) lands on the indented &__icon", async () => {
+		const defs = await definitionAt("chip__icon");
+		expect(defs[0].file).toBe(sassPath);
+		expect(defs[0].start.line).toBe(lineOf(SASS, "&__icon"));
 	});
 
 	it("definitionAndBoundSpan (what VS Code sends) maps too", async () => {

@@ -5,7 +5,7 @@ export { generateScssDts } from "./generate";
 export type { GenerateResult } from "./generate";
 export { extractClasses } from "./extract";
 export type { ExtractResult } from "./extract";
-export { scanModuleScss } from "./scan";
+export { isModuleStylesheet, MODULE_SUFFIXES, scanModuleScss } from "./scan";
 export type {
 	CompileOptions,
 	GenerateOptions,

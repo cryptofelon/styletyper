@@ -7,8 +7,25 @@ import path from "node:path";
 const SKIP_DIRS = new Set(["node_modules", "dist", "out"]);
 
 /**
- * Recursively collect every `*.module.scss` under `dir` (skipping node_modules /
- * build output dirs). No `fs.glob` → no experimental-API warnings on Node 20/22.
+ * The CSS-module stylesheet suffixes the generator accepts. All three route
+ * through the same sass-embedded pipeline — `compileAsync` picks the syntax
+ * from the extension (`.scss` → SCSS, `.sass` → indented, `.css` → plain CSS).
+ */
+export const MODULE_SUFFIXES = [
+	".module.scss",
+	".module.css",
+	".module.sass",
+] as const;
+
+/** Is `fileName` a CSS-module stylesheet this package generates typings for? */
+export function isModuleStylesheet(fileName: string): boolean {
+	return MODULE_SUFFIXES.some((suffix) => fileName.endsWith(suffix));
+}
+
+/**
+ * Recursively collect every `*.module.{scss,css,sass}` under `dir` (skipping
+ * node_modules / build output dirs). No `fs.glob` → no experimental-API
+ * warnings on Node 20/22.
  */
 export async function scanModuleScss(
 	dir: string,
@@ -24,7 +41,7 @@ export async function scanModuleScss(
 		const full = path.join(dir, entry.name);
 		if (entry.isDirectory()) {
 			if (!SKIP_DIRS.has(entry.name)) await scanModuleScss(full, out);
-		} else if (entry.name.endsWith(".module.scss")) {
+		} else if (isModuleStylesheet(entry.name)) {
 			out.push(full);
 		}
 	}

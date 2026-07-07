@@ -28,7 +28,11 @@ export interface CompileOptions {
 	packageDir?: string;
 	/** Extra SCSS `loadPaths` for bare `@use "theme/…"` style imports. */
 	loadPaths?: string[];
-	/** SCSS prepended before compilation (rare — an injected prelude/`additionalData`). */
+	/**
+	 * SCSS prepended before compilation (rare — an injected prelude /
+	 * `additionalData`). Only valid for `.scss` files: the concatenation is
+	 * SCSS-syntax, so `.sass` (indented) and `.css` inputs reject it.
+	 */
 	prelude?: string;
 	/**
 	 * Dart Sass deprecation ids to silence, e.g. `["import", "global-builtin"]`

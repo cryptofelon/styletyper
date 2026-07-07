@@ -1,3 +1,4 @@
+import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { transform } from "lightningcss";
 import { NodePackageImporter } from "sass-embedded";
@@ -21,22 +22,31 @@ export interface ExtractResult {
 
 /**
  * The load-bearing pipeline:
- *   1. `sass-embedded` compiles SCSS → CSS (native Dart Sass binary), via a
- *      shared async compiler
- *      (see compiler.ts). `packageSpecifierImporter` resolves bare
+ *   1. `sass-embedded` compiles the stylesheet → CSS (native Dart Sass binary)
+ *      via a shared async compiler (see compiler.ts). `compileAsync` picks the
+ *      syntax from the extension — `.scss`, `.sass` (indented), or `.css`
+ *      (plain CSS passes through 1:1). `packageSpecifierImporter` resolves bare
  *      `@use "@scope/pkg/…"`; `NodePackageImporter` resolves `pkg:` URLs;
  *      `loadPaths` resolves bare relative ones (`@use "theme/…"`).
  *   2. Lightning CSS extracts the CSS-modules locals (Rust). The `exports` keys
  *      ARE the class names — no regex parsing of selectors.
  *
- * `source` is the raw SCSS; we re-read it at the call site so the source map can
- * locate each class without a second disk read.
+ * `source` is the raw stylesheet; we re-read it at the call site so the source
+ * map can locate each class without a second disk read.
  */
 export async function extractClasses(
 	scssPath: string,
 	source: string,
 	opts: CompileOptions = {},
 ): Promise<ExtractResult> {
+	// `prelude` is string concatenation, which is only well-defined when the file
+	// shares the prelude's SCSS syntax. Indented `.sass` would mis-parse it and
+	// plain `.css` forbids SCSS constructs — fail loud instead of miscompiling.
+	if (opts.prelude && !scssPath.endsWith(".scss")) {
+		throw new Error(
+			`[scss-dts] \`prelude\` is only supported for .scss files (SCSS syntax); got ${path.basename(scssPath)}`,
+		);
+	}
 	const packageDir = opts.packageDir ?? process.cwd();
 	// Order: our exports-aware package-specifier importer first (handles bare
 	// `@use "@scope/pkg/…"`), then NodePackageImporter for `pkg:` URLs.

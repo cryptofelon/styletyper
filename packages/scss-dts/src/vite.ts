@@ -2,7 +2,11 @@ import type { Plugin, ResolvedConfig } from "vite";
 import { disposeCompiler } from "./compiler";
 import { generateScssDts } from "./generate";
 import type { LocalsConvention } from "./options";
-import { findWorkspaceRoot, nearestPackageDir } from "./scan";
+import {
+	findWorkspaceRoot,
+	isModuleStylesheet,
+	nearestPackageDir,
+} from "./scan";
 
 export interface ScssDtsPluginOptions {
 	/**
@@ -19,12 +23,11 @@ export interface ScssDtsPluginOptions {
 	silenceDeprecations?: string[];
 }
 
-const MODULE_SCSS = ".module.scss";
-
 /**
- * Vite plugin that writes a per-class `*.scss.d.ts` (+ `.d.ts.map`) next to every
- * `*.module.scss` Vite processes. Pure side-effect: it never rewrites the CSS
- * (returns `null` from `transform`), so Vite's own CSS pipeline is untouched.
+ * Vite plugin that writes a per-class `.d.ts` (+ `.d.ts.map`) next to every
+ * `*.module.{scss,css,sass}` Vite processes. Pure side-effect: it never rewrites
+ * the CSS (returns `null` from `transform`), so Vite's own CSS pipeline is
+ * untouched.
  *
  * The plugin `name` ("scss-dts") is stable so consumers can find or prune it in
  * a derived Vite config.
@@ -98,7 +101,7 @@ export function scssDts(options: ScssDtsPluginOptions = {}): Plugin {
 		async transform(_code: string, id: string) {
 			if (!enabled) return null;
 			const file = id.split("?", 1)[0];
-			if (file.startsWith("\0") || !file.endsWith(MODULE_SCSS)) return null;
+			if (file.startsWith("\0") || !isModuleStylesheet(file)) return null;
 			await generateScssDts(file, {
 				packageDir: await resolvePackageDir(file),
 				loadPaths,
