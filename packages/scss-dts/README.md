@@ -1,0 +1,174 @@
+# @anterra/scss-dts
+
+Rust-fast TypeScript declaration generator for **SCSS/CSS modules**. Built on
+[`sass-embedded`](https://www.npmjs.com/package/sass-embedded) (SCSS → CSS) +
+[Lightning CSS](https://lightningcss.dev/) (CSS-modules class extraction). No
+prettier, no postcss, ESM-only.
+
+It generates, next to each `X.module.scss`:
+
+- `X.module.scss.d.ts` — fully typed class names, so `import styles from
+  "./X.module.scss"` autocompletes `styles.foo` and **type-errors** on a class
+  that doesn't exist.
+- `X.module.scss.d.ts.map` — a declaration source map, so **"Go to Definition"**
+  on `styles.foo` points at the real `.scss` class. Pair it with
+  [`@anterra/typescript-plugin-scss-dts`](https://github.com/AnterraGG/scss-dts/tree/main/packages/typescript-plugin-scss-dts)
+  to make editors actually follow the jump into the `.scss`.
+
+Both import shapes are typed:
+
+```ts
+import styles from "./X.module.scss";        // default export (object of all keys)
+import * as styles from "./X.module.scss";   // named export per valid-id class
+```
+
+Values are typed `string` (the runtime value is the *scoped* class name) —
+type-safety comes from the **keys**.
+
+## Install
+
+```sh
+npm i -D @anterra/scss-dts        # pnpm add -D / yarn add -D
+```
+
+`vite` is an **optional** peer dependency: the CLI and the programmatic API work
+without it; only the `/vite` subpath needs it.
+
+## Usage
+
+### 1. Vite plugin
+
+```ts
+// vite.config.ts
+import { scssDts } from "@anterra/scss-dts/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [scssDts()],
+});
+```
+
+Regenerates one file's types on save (`vite dev`, HMR) and all of them on
+`vite build`. The generation is a pure side effect — the plugin never rewrites
+the CSS, so Vite's own CSS pipeline is untouched.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `enabledMode` | `["development", "production"]` | Which Vite modes the plugin runs in. |
+| `loadPaths` | `config.css.preprocessorOptions.scss.loadPaths` | Extra SCSS load paths for bare `@use "theme/…"` imports. |
+| `localsConvention` | `config.css.modules.localsConvention` (else `camelCase`) | Which keys are emitted — see below. Vite's function form can't be modelled; the plugin warns and falls back to `camelCase`. |
+| `silenceDeprecations` | `[]` | Dart Sass deprecation ids to silence. |
+
+The plugin `name` is `"scss-dts"` (stable, so it can be located or pruned in a
+derived Vite config).
+
+### 2. CLI — no Vite required
+
+```jsonc
+// package.json
+{
+  "scripts": {
+    "gen": "scss-dts src",
+    "gen:watch": "scss-dts src --watch"
+  }
+}
+```
+
+```
+scss-dts [dir]                           # scan <cwd>/src/**/*.module.scss (default: src)
+  --watch, -w                            # regenerate on change
+  --load-path <p>         (repeatable)   # extra SCSS loadPaths (relative to cwd)
+  --cwd <dir>                            # package root (NodePackageImporter anchor)
+  --locals-convention <c>                # camelCase (default) | dashes | camelCaseOnly | dashesOnly
+  --silence-deprecations <a,b,…>         # Dart Sass deprecation ids to silence
+```
+
+`--watch` uses `fs.watch(recursive)`: supported on macOS and Windows, and on
+Linux only since kernel 5.14 (older kernels silently watch the top level only).
+One-shot runs are unaffected.
+
+### 3. Programmatic API
+
+```ts
+import { generateScssDts, extractClasses, scanModuleScss } from "@anterra/scss-dts";
+
+for (const file of await scanModuleScss("src")) {
+  await generateScssDts(file, { packageDir: process.cwd() });
+}
+```
+
+- `generateScssDts(scssPath, opts)` — compile one `.module.scss` and write its
+  `.d.ts` + `.d.ts.map` (skip-if-unchanged, so watchers don't loop).
+- `extractClasses(scssPath, source, opts)` — the raw pipeline: returns the class
+  names, the compiled CSS, and sass's CSS→SCSS source map.
+- `scanModuleScss(dir)` — recursively collect `*.module.scss` (skips
+  `node_modules`/build output).
+
+## `localsConvention` semantics
+
+Mirrors css-loader / Vite's `css.modules.localsConvention`:
+
+| Value | Keys emitted for `.size-xs` |
+|---|---|
+| `camelCase` (default) | `"size-xs"` **and** `sizeXs` — both exist at runtime |
+| `dashes` | same as `camelCase` for class names (only dashes are camelized) |
+| `camelCaseOnly` | `sizeXs` only — the original key is removed |
+| `dashesOnly` | `sizeXs` only (dashes camelized, original removed) |
+
+Keys that aren't valid identifiers are typed as quoted object members; reserved
+words (e.g. a `.switch` class) stay reachable via the default export but are not
+emitted as named exports (`export const switch` would be illegal).
+
+## Source-map accuracy (nested/BEM selectors included)
+
+Flat classes are located directly in the SCSS — comment- and string-aware, so a
+class *mentioned* in `/* use .btn */` or `content: ".btn"` is never mistaken for
+its real selector.
+
+Classes whose final name is **not literal in the source** — `&__title`,
+`&--active`, `@extend` output — are resolved through a **chained source map**:
+the compiled CSS contains the final class name, and sass's own CSS→SCSS map
+(`sourceMap: true`) traces it back to the exact `&__title` line in the SCSS.
+Anything genuinely untraceable (e.g. a class defined in an `@use`d partial —
+that position belongs to the *other* file) falls back to the top of the file.
+
+## Cross-package `@use` resolution
+
+`@use "@scope/pkg/theme/tokens"` in a workspace resolves with no extra config:
+
+1. A package-specifier importer resolves bare specifiers via Node package
+   resolution, honoring the target package's `exports` map (the piece
+   `NodePackageImporter` doesn't cover — and `loadPaths` can't, since it does
+   plain filesystem resolution without the `exports` remap).
+2. sass's `NodePackageImporter` handles explicit `pkg:` URLs.
+3. `loadPaths` handles bare relative imports (`@use "theme/…"`).
+
+Resolution is anchored at the file's nearest `package.json` directory (Vite
+plugin) or `--cwd` (CLI). The upward walk is bounded by the workspace root —
+detected as the nearest `pnpm-workspace.yaml`, lockfile (`package-lock.json`,
+`yarn.lock`, `bun.lock`/`bun.lockb`), `.git`, or `package.json` with a
+`workspaces` field.
+
+## Notes
+
+- `.d.ts` / `.d.ts.map` are compile-time only — never imported at runtime, so
+  never bundled. They are written **next to the `.scss`**; commit them or
+  gitignore them as you prefer (committing makes typed imports visible without a
+  generate step).
+- TS resolves `import "./X.module.scss"` to `X.module.scss.d.ts` via its
+  extension-append lookup — no `allowArbitraryExtensions` needed.
+- Output is deterministic (class keys are sorted), so repeated runs never churn
+  the generated files.
+
+## Maintenance — upgrading `sass-embedded`
+
+`silenceDeprecations` accepts plain strings at this package's API boundary,
+while `sass-embedded` types it as a union of known deprecation-id literals. The
+cast happens once in `src/extract.ts`. When bumping `sass-embedded`, be aware
+that a renamed or removed id won't fail the build — sass reports unknown ids at
+runtime — and a newly introduced deprecation simply starts warning until callers
+opt to silence it.
+
+## License
+
+[MIT](./LICENSE)

@@ -1,0 +1,108 @@
+import { pathToFileURL } from "node:url";
+import { transform } from "lightningcss";
+import { NodePackageImporter } from "sass-embedded";
+import { getCompiler } from "./compiler";
+import { packageSpecifierImporter } from "./importer";
+import type { CompileOptions } from "./options";
+import type { SassSourceMap } from "./sourcemap";
+
+export interface ExtractResult {
+	/** Class names exactly as authored in the SCSS, e.g. `["chip","size-sm",…]`. */
+	classNames: string[];
+	/** Compiled CSS (retained for source-map work / debugging). */
+	css: string;
+	/**
+	 * sass's CSS→SCSS source map (`sourceMap: true`), used to pin nested/BEM class
+	 * positions. Only set for the file-based compile — the `prelude` path compiles a
+	 * concatenated string, so its source coordinates would be offset by the prelude.
+	 */
+	map?: SassSourceMap;
+}
+
+/**
+ * The load-bearing pipeline:
+ *   1. `sass-embedded` compiles SCSS → CSS (Rust), via a shared async compiler
+ *      (see compiler.ts). `packageSpecifierImporter` resolves bare
+ *      `@use "@scope/pkg/…"`; `NodePackageImporter` resolves `pkg:` URLs;
+ *      `loadPaths` resolves bare relative ones (`@use "theme/…"`).
+ *   2. Lightning CSS extracts the CSS-modules locals (Rust). The `exports` keys
+ *      ARE the class names — no regex parsing of selectors.
+ *
+ * `source` is the raw SCSS; we re-read it at the call site so the source map can
+ * locate each class without a second disk read.
+ */
+export async function extractClasses(
+	scssPath: string,
+	source: string,
+	opts: CompileOptions = {},
+): Promise<ExtractResult> {
+	const packageDir = opts.packageDir ?? process.cwd();
+	// Order: our exports-aware package-specifier importer first (handles bare
+	// `@use "@scope/pkg/…"`), then NodePackageImporter for `pkg:` URLs.
+	const importers = [
+		packageSpecifierImporter(packageDir),
+		new NodePackageImporter(packageDir),
+	];
+	const loadPaths = opts.loadPaths ?? [];
+	// sass-embedded types `silenceDeprecations` as a union of known deprecation-id
+	// literals (a snapshot that shifts across sass releases); the public API
+	// accepts a plain string[], so cast at this one boundary. An unknown id fails
+	// at runtime with a clear sass error instead of at compile time.
+	const silenceDeprecations = opts.silenceDeprecations as never;
+
+	let css: string;
+	let map: SassSourceMap | undefined;
+	try {
+		const compiler = await getCompiler();
+		// `sourceMap: true` gives the CSS→SCSS map used to pin nested/BEM classes.
+		// For `prelude` we don't keep the map (the compiled string is prelude+source,
+		// so its source coordinates would be offset) — flat classes still resolve by
+		// searching the raw `source`.
+		const result = opts.prelude
+			? await compiler.compileStringAsync(opts.prelude + source, {
+					url: pathToFileURL(scssPath),
+					importers,
+					loadPaths,
+					silenceDeprecations,
+				})
+			: await compiler.compileAsync(scssPath, {
+					importers,
+					loadPaths,
+					silenceDeprecations,
+					sourceMap: true,
+				});
+		css = result.css;
+		map =
+			"sourceMap" in result ? (result.sourceMap as SassSourceMap) : undefined;
+	} catch (err) {
+		throw new Error(
+			`[scss-dts] SCSS compile failed for ${scssPath}: ${(err as Error).message}`,
+			{ cause: err },
+		);
+	}
+
+	let classNames: string[];
+	try {
+		const { exports } = transform({
+			filename: scssPath,
+			code: Buffer.from(css),
+			cssModules: true,
+			analyzeDependencies: false,
+		});
+		// Sort for DETERMINISTIC output: Lightning CSS's `exports` object key order
+		// is not stable across runs, so unsorted keys would churn the emitted
+		// `.d.ts`/`.d.ts.map` even when nothing changed — defeating `writeIfChanged`
+		// (generate.ts) and invalidating downstream incremental-typecheck caches for
+		// no reason. Order is irrelevant to typing and to source-map correctness
+		// (each token maps by its own `origin`), so a stable sort is a pure win.
+		// Codepoint order (default) is locale-independent and reproducible.
+		classNames = exports ? Object.keys(exports).sort() : [];
+	} catch (err) {
+		throw new Error(
+			`[scss-dts] CSS-modules extraction failed for ${scssPath}: ${(err as Error).message}`,
+			{ cause: err },
+		);
+	}
+
+	return { classNames, css, map };
+}

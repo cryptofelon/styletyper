@@ -1,0 +1,13 @@
+// Fixture for the generator tests: a flat class, a kebab class (→ camelCase),
+// and a reserved-word class (`switch` — valid object member, NOT a named export).
+.sample {
+	color: red;
+}
+
+.size-sm {
+	font-size: 11px;
+}
+
+.switch {
+	display: none;
+}
