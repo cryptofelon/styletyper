@@ -3,7 +3,7 @@ import { type AsyncCompiler, initAsyncCompiler } from "sass-embedded";
 // A single long-lived embedded-Sass host process, reused across every file.
 // This is the speed lever: `compile()` (sync) pays process/round-trip overhead
 // per call and can't pipeline, so N files cost N × that. One async compiler
-// keeps the Rust process warm and lets concurrent `compileAsync` calls pipeline
+// keeps the Dart Sass compiler process warm and lets concurrent `compileAsync` calls pipeline
 // over a single connection — turning a serial ~50ms/file into a batched sweep.
 //
 // Lifetime: the CLI disposes it when the batch (or watch session) ends; the Vite

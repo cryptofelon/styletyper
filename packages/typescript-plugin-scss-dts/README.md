@@ -1,7 +1,9 @@
 # @anterra/typescript-plugin-scss-dts
 
-A tiny TypeScript **language-service plugin** that makes **"Go to Definition"**
-on a CSS-module class member jump to the real `.scss` class:
+Makes **"Go to Definition"** work for your styles — F12 on a CSS-module class
+member lands on the real `.scss` rule, not a generated `.d.ts`.
+
+It's a tiny TypeScript **language-service plugin**:
 
 ```ts
 import styles from "./Chip.module.scss";

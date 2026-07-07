@@ -1,8 +1,12 @@
 # @anterra/scss-dts
 
-Rust-fast TypeScript declaration generator for **SCSS/CSS modules**. Built on
-[`sass-embedded`](https://www.npmjs.com/package/sass-embedded) (SCSS → CSS) +
-[Lightning CSS](https://lightningcss.dev/) (CSS-modules class extraction). No
+Generates TypeScript types for your **SCSS/CSS modules** — `styles.button`
+autocompletes, and a typo'd or deleted class is a compile-time error.
+
+A declaration generator built on a native-speed toolchain:
+[`sass-embedded`](https://www.npmjs.com/package/sass-embedded) (the Dart Sass
+compiler, shipped as a native binary; SCSS → CSS) + [Lightning
+CSS](https://lightningcss.dev/) (Rust; CSS-modules class extraction). No
 prettier, no postcss, ESM-only.
 
 It generates, next to each `X.module.scss`:

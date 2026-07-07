@@ -21,7 +21,8 @@ export interface ExtractResult {
 
 /**
  * The load-bearing pipeline:
- *   1. `sass-embedded` compiles SCSS → CSS (Rust), via a shared async compiler
+ *   1. `sass-embedded` compiles SCSS → CSS (native Dart Sass binary), via a
+ *      shared async compiler
  *      (see compiler.ts). `packageSpecifierImporter` resolves bare
  *      `@use "@scope/pkg/…"`; `NodePackageImporter` resolves `pkg:` URLs;
  *      `loadPaths` resolves bare relative ones (`@use "theme/…"`).

@@ -1,7 +1,7 @@
 {
 	"name": "@anterra/scss-dts",
 	"version": "0.1.0",
-	"description": "Rust-fast TypeScript declaration generator for SCSS/CSS modules (sass-embedded + Lightning CSS). Programmatic API, CLI, and Vite plugin; ESM output with declaration source maps.",
+	"description": "TypeScript declaration generator for SCSS/CSS modules on a native-speed toolchain (Dart Sass via sass-embedded + Lightning CSS in Rust). Programmatic API, CLI, and Vite plugin; ESM output with declaration source maps.",
 	"type": "module",
 	"license": "MIT",
 	"author": "Anterra",
