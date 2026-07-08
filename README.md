@@ -126,6 +126,22 @@ a **real tsserver** in
 | **Editors** | Anywhere tsserver runs (VS Code, Cursor, Neovim, …) — with no editor configuration at all. |
 | **Monorepos** | Run the CLI per package; the Vite plugin anchors each file at its nearest `package.json` and never walks past the workspace root. |
 
+## Performance
+
+Native compilers and a concurrent pipeline, measured against the committed
+[benchmark harness](./bench) (hyperfine medians, realistic BEM fixtures — full
+tables, methodology, and fairness footnotes in [`bench/README.md`](./bench/README.md)):
+
+- **Cold, 200 files × 20 classes (SCSS):** 336 ms — the JS-Sass alternatives
+  measured 1,156–1,321 ms on the same fixtures.
+- **Cold, 1,000 files:** 1,019 ms vs 4,713–5,766 ms.
+- **Watch mode, save → types on disk:** 71 ms median (≈50 ms of that is a
+  deliberate debounce for editor save bursts).
+
+One honest loss: happy-css-modules' content cache makes its *no-change* rerun
+faster than our full recompile (269 ms vs 890 ms at 1,000 files) — a
+content-hash cache is on the [roadmap](#roadmap) for exactly that case.
+
 ## How it works
 
 `X.module.scss` is compiled by Dart Sass (`sass-embedded`, a native binary),
@@ -176,6 +192,9 @@ pointers if another tool fits you better:
 Directions we're exploring — no dates, and nothing here will add weight or
 runtime cost to the generator:
 
+- **Content-hash cache for no-op reruns** (decided) — skip recompiling modules
+  whose content and dependency closure haven't changed; closes the one
+  [benchmark](./bench) column we lose today.
 - **Unused-class check** — the generator already knows every class and its
   exact position, so a `--check-unused`-style report is a natural extension.
 - **CSS-direct fast path** — plain `.module.css` files could skip the Sass

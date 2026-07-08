@@ -1,6 +1,11 @@
 packages:
   - packages/*
   - examples/*
+  - bench
+
+allowBuilds:
+  '@parcel/watcher': set this to true or false
+  esbuild: set this to true or false
 
 # pnpm >= 11 re-runs dependency verification before every `pnpm run`, which can
 # recurse when scripts themselves invoke pnpm. Keep it off.

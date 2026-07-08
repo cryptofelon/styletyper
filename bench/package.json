@@ -1,0 +1,20 @@
+{
+	"name": "scss-dts-bench",
+	"private": true,
+	"type": "module",
+	"description": "Committed benchmark harness — deterministic fixtures + hyperfine runner. Never published; not part of CI.",
+	"scripts": {
+		"bench": "node run.mjs",
+		"bench:watch-latency": "node watch-latency.mjs"
+	},
+	"devDependencies": {
+		"@anterra/scss-dts": "workspace:*",
+		"@css-modules-kit/codegen": "1.3.0",
+		"happy-css-modules": "5.0.2",
+		"postcss": "8.5.16",
+		"sass": "1.101.0",
+		"typed-css-modules": "0.9.1",
+		"typed-scss-modules": "8.1.1",
+		"typescript": "^5.9.3"
+	}
+}
