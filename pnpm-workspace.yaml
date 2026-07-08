@@ -10,3 +10,12 @@ allowBuilds:
 # pnpm >= 11 re-runs dependency verification before every `pnpm run`, which can
 # recurse when scripts themselves invoke pnpm. Keep it off.
 verifyDepsBeforeRun: false
+
+# Bench-only transitive packages whose postinstall build scripts we deliberately
+# skip (pnpm 11 fails CI installs unless the skip is declared): @parcel/watcher
+# is sass's optional native watcher (unused — we never run sass --watch), and
+# esbuild arrives via typed-scss-modules but isn't executed on any benchmarked
+# codepath. The benchmark suite runs correctly without either binary.
+ignoredBuiltDependencies:
+  - "@parcel/watcher"
+  - esbuild
