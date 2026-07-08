@@ -3,19 +3,17 @@ packages:
   - examples/*
   - bench
 
-allowBuilds:
-  '@parcel/watcher': set this to true or false
-  esbuild: set this to true or false
-
 # pnpm >= 11 re-runs dependency verification before every `pnpm run`, which can
 # recurse when scripts themselves invoke pnpm. Keep it off.
 verifyDepsBeforeRun: false
 
-# Postinstall allowlist (pnpm 11 blocks dependency build scripts by default and
-# fails CI installs while any remain unacknowledged). Both arrive via the bench
-# package's contestants: @parcel/watcher is sass's optional native watcher,
-# esbuild a typed-scss-modules transitive. Approving them is the deterministic
-# way to keep `pnpm install --frozen-lockfile` green everywhere.
-onlyBuiltDependencies:
-  - "@parcel/watcher"
-  - esbuild
+# pnpm 11 blocks dependency postinstall scripts until each is explicitly
+# allowed (true) or denied (false) here; unacknowledged ones fail strict CI
+# installs. Both of these arrive via the bench package's contestants and their
+# build products are unused on any benchmarked codepath: @parcel/watcher is
+# sass's optional native watcher (we never run `sass --watch`), esbuild is a
+# typed-scss-modules transitive whose JS fallback suffices. Deny both — no
+# third-party postinstall code runs in this workspace.
+allowBuilds:
+  "@parcel/watcher": false
+  esbuild: false
