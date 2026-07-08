@@ -7,9 +7,11 @@ there is no codegen command to remember. Covers **SCSS, plain CSS, and indented
 Sass** (`*.module.{scss,css,sass}`), and **Go to Definition works in any
 tsserver editor with zero setup** — no plugin, no tsconfig edits.
 
+<!-- Restore when the GitHub repo goes public (raw URLs 404 on a private repo):
 <p align="center">
   <img src="https://raw.githubusercontent.com/AnterraGG/scss-dts/main/docs/assets/demo.svg" width="720" alt="Animated demo: typing styles. shows autocomplete of SCSS class names; a typo gets a red squiggle with a TypeScript error; F12 jumps to the .button rule in the .scss file">
 </p>
+-->
 
 Three things you get:
 
@@ -26,9 +28,11 @@ Three things you get:
   generated declaration maps on its own, so there is no editor plugin to
   install and nothing to configure.
 
+<!-- Restore when the GitHub repo goes public (raw URLs 404 on a private repo):
 <p align="center">
   <img src="https://raw.githubusercontent.com/AnterraGG/scss-dts/main/docs/assets/autogen-demo.svg" width="720" alt="Animated demo: with a watcher running, saving a new Card.module.scss instantly generates Card.module.scss.d.ts in the file tree, and styles.card autocompletes in Card.tsx — no codegen command was run">
 </p>
+-->
 
 Built on a native-speed toolchain:
 [`sass-embedded`](https://www.npmjs.com/package/sass-embedded) (the Dart Sass
