@@ -7,5 +7,5 @@ coverage/
 .DS_Store
 
 # test fixtures generate (and clean up) their own typings; never commit them
-packages/scss-dts/test/fixtures/*.module.scss.d.ts
-packages/scss-dts/test/fixtures/*.module.scss.d.ts.map
+packages/styletyper/test/fixtures/*.module.scss.d.ts
+packages/styletyper/test/fixtures/*.module.scss.d.ts.map

@@ -18,12 +18,12 @@ const BIN = "../../node_modules/.bin"; // relative to a fixture dir
 // ---------------------------------------------------------------- contestants
 // `clean` = what makes a run COLD. `warm` mode instead runs the tool once in
 // hyperfine's --setup, then measures the tool's natural re-run behavior
-// (recompile-and-skip-writes for scss-dts/tsm/tcm; content-cache skip for hcm).
+// (recompile-and-skip-writes for styletyper/tsm/tcm; content-cache skip for hcm).
 const TOOLS = {
-	"scss-dts": {
-		version: () => pkgVersion("@anterra/scss-dts"),
-		scss: `${BIN}/scss-dts src`,
-		css: `${BIN}/scss-dts src`,
+	styletyper: {
+		version: () => pkgVersion("styletyper"),
+		scss: `${BIN}/styletyper src`,
+		css: `${BIN}/styletyper src`,
 		clean: "rm -rf src/*.d.ts src/*.d.ts.map",
 	},
 	"happy-css-modules": {
@@ -55,9 +55,9 @@ function pkgVersion(name) {
 }
 
 // ------------------------------------------------------------------ scenarios
-const SCSS_TOOLS = ["scss-dts", "happy-css-modules", "typed-scss-modules"];
+const SCSS_TOOLS = ["styletyper", "happy-css-modules", "typed-scss-modules"];
 const CSS_TOOLS = [
-	"scss-dts",
+	"styletyper",
 	"happy-css-modules",
 	"typed-css-modules",
 	"css-modules-kit codegen",

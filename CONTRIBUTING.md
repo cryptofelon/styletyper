@@ -8,7 +8,7 @@ This is a [pnpm](https://pnpm.io) workspace (see `packageManager` in
 ```sh
 pnpm install
 pnpm build          # build both packages + typecheck/build the examples
-pnpm test           # run all tests (build first — the contract test uses the built @anterra/scss-dts)
+pnpm test           # run all tests (build first — the contract test uses the built styletyper)
 ```
 
 ## Checks

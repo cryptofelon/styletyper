@@ -1,6 +1,6 @@
 // Typed by the committed Card.module.scss.d.ts, generated with `pnpm gen`
-// (the `scss-dts` CLI — no Vite anywhere in this example). With the
-// @anterra/typescript-plugin-scss-dts editor plugin, F12 on `styles.card__title`
+// (the `styletyper` CLI — no Vite anywhere in this example). With the
+// typescript-plugin-styletyper editor plugin, F12 on `styles.card__title`
 // jumps to the `&__title` line inside the .scss.
 import styles from "./Card.module.scss";
 

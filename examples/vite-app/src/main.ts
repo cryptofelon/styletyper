@@ -1,7 +1,7 @@
 // `styles` is fully typed by the committed Button.module.scss.d.ts (generated
-// by the scss-dts Vite plugin — see vite.config.ts). A typo like
+// by the styletyper Vite plugin — see vite.config.ts). A typo like
 // `styles.buton` is a compile-time error, and with the
-// @anterra/typescript-plugin-scss-dts editor plugin, F12 on `styles.button`
+// typescript-plugin-styletyper editor plugin, F12 on `styles.button`
 // jumps into the .scss selector.
 import styles from "./Button.module.scss";
 

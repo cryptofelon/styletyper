@@ -8,8 +8,8 @@ CI — shared runners produce garbage numbers; run it on quiet local hardware.
 
 ```sh
 pnpm install && pnpm -r build            # from the repo root
-pnpm --filter scss-dts-bench bench       # full matrix → bench/results/RESULTS.md
-pnpm --filter scss-dts-bench bench:watch-latency
+pnpm --filter styletyper-bench bench       # full matrix → bench/results/RESULTS.md
+pnpm --filter styletyper-bench bench:watch-latency
 ```
 
 Requires [hyperfine](https://github.com/sharkdp/hyperfine) (`brew install
@@ -28,7 +28,7 @@ tables below are a committed snapshot.
   each CLI's startup.
 - **Cold** = outputs and caches removed before every run (hyperfine
   `--prepare`). **Warm rerun** = the tool ran once, then we measure its natural
-  no-change rerun — that means recompile-and-skip-writes for scss-dts /
+  no-change rerun — that means recompile-and-skip-writes for styletyper /
   typed-scss-modules / typed-css-modules, and a content-cache skip for
   happy-css-modules. Different strategies, same user experience measured:
   "I ran it again and nothing changed."
@@ -42,7 +42,7 @@ tables below are a committed snapshot.
 The tools do **not** do identical work — the deltas below overstate or
 understate honestly:
 
-- **scss-dts** emits the most: default-export object + named export per class
+- **styletyper** emits the most: default-export object + named export per class
   + camelCase aliases **and** a `.d.ts.map` declaration map (that's what makes
   zero-setup Go-to-Definition work). Compiled by native Dart Sass
   (`sass-embedded`) + Lightning CSS (Rust).
@@ -59,7 +59,7 @@ understate honestly:
 - **css-modules-kit codegen** emits `.d.ts` (no maps) to a separate
   `generated/` dir and is configured via `tsconfig.json`; it is one piece of a
   larger editor-plugin system, so its CLI numbers aren't its whole story.
-- scss-dts's watch loop deliberately debounces 50 ms (editors emit several
+- styletyper's watch loop deliberately debounces 50 ms (editors emit several
   events per save), so its watch latency has a ~50 ms floor by design.
 
 ## Results
@@ -76,7 +76,7 @@ Snapshot: 2026-07-07.
 
 ## Tool versions
 
-- scss-dts `0.1.0`
+- styletyper `0.1.0`
 - happy-css-modules `5.0.2`
 - typed-scss-modules `8.1.1`
 - typed-css-modules `0.9.1`
@@ -84,7 +84,7 @@ Snapshot: 2026-07-07.
 
 ## SCSS — cold (no outputs, no caches)
 
-| Scale | scss-dts | happy-css-modules | typed-scss-modules |
+| Scale | styletyper | happy-css-modules | typed-scss-modules |
 |---|---|---|---|
 | 10 files × 20 classes | 187 ms (176 ms–217 ms) | 341 ms (332 ms–385 ms) | 475 ms (452 ms–486 ms) |
 | 50 files × 20 classes | 222 ms (216 ms–260 ms) | 548 ms (543 ms–553 ms) | 639 ms (622 ms–735 ms) |
@@ -93,7 +93,7 @@ Snapshot: 2026-07-07.
 
 ## SCSS — warm rerun (outputs present, nothing changed)
 
-| Scale | scss-dts | happy-css-modules | typed-scss-modules |
+| Scale | styletyper | happy-css-modules | typed-scss-modules |
 |---|---|---|---|
 | 10 files × 20 classes | 190 ms (183 ms–211 ms) | 117 ms (113 ms–162 ms) | 457 ms (447 ms–463 ms) |
 | 50 files × 20 classes | 234 ms (218 ms–252 ms) | 124 ms (119 ms–139 ms) | 644 ms (610 ms–649 ms) |
@@ -102,7 +102,7 @@ Snapshot: 2026-07-07.
 
 ## SCSS — class density, cold (200 files)
 
-| Density | scss-dts | happy-css-modules | typed-scss-modules |
+| Density | styletyper | happy-css-modules | typed-scss-modules |
 |---|---|---|---|
 | 200 files × 5 classes | 311 ms (306 ms–322 ms) | 1111 ms (1066 ms–1185 ms) | 913 ms (899 ms–975 ms) |
 | 200 files × 20 classes | 336 ms (323 ms–364 ms) | 1321 ms (1203 ms–1363 ms) | 1156 ms (1132 ms–1182 ms) |
@@ -110,13 +110,13 @@ Snapshot: 2026-07-07.
 
 ## Plain CSS — cold
 
-| Set | scss-dts | happy-css-modules | typed-css-modules | css-modules-kit codegen |
+| Set | styletyper | happy-css-modules | typed-css-modules | css-modules-kit codegen |
 |---|---|---|---|---|
 | 200 files × 20 classes | 330 ms (318 ms–404 ms) | 1179 ms (1161 ms–1305 ms) | 346 ms (333 ms–388 ms) | 377 ms (374 ms–379 ms) |
 
 ## Plain CSS — warm rerun
 
-| Set | scss-dts | happy-css-modules | typed-css-modules | css-modules-kit codegen |
+| Set | styletyper | happy-css-modules | typed-css-modules | css-modules-kit codegen |
 |---|---|---|---|---|
 | 200 files × 20 classes | 306 ms (298 ms–309 ms) | 158 ms (148 ms–198 ms) | 332 ms (326 ms–351 ms) | 362 ms (356 ms–385 ms) |
 
@@ -124,7 +124,7 @@ Snapshot: 2026-07-07.
 
 | Tool | Median | All saves (ms) |
 |---|---|---|
-| scss-dts | 71 ms | 71, 70, 73, 67, 71, 78, 73 |
+| styletyper | 71 ms | 71, 70, 73, 67, 71, 78, 73 |
 | happy-css-modules | 23 ms | 24, 23, 32, 22, 18, 18, 25 |
 | typed-scss-modules | 117 ms | 117, 34, 138, 132, 90, 125, 59 |
 

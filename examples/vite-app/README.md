@@ -2,7 +2,7 @@
 
 Minimal vanilla-TS Vite app showing the full setup:
 
-- **`vite.config.ts`** registers the plugin from `@anterra/scss-dts/vite` — it
+- **`vite.config.ts`** registers the plugin from `vite-plugin-styletyper` — it
   regenerates `*.module.scss.d.ts` (+ `.d.ts.map`) on save in dev and for every
   module on build. That's the whole setup: "Go to Definition" on
   `styles.button` lands in `Button.module.scss` natively, because tsserver

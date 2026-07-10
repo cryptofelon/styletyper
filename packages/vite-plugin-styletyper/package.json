@@ -1,0 +1,68 @@
+{
+	"name": "vite-plugin-styletyper",
+	"version": "0.1.0",
+	"description": "Vite plugin that writes a per-class TypeScript declaration (.d.ts + .d.ts.map) next to every *.module.{scss,css,sass} on save and build. Native-speed toolchain (Dart Sass via sass-embedded + Lightning CSS). Powered by styletyper.",
+	"type": "module",
+	"license": "MIT",
+	"author": "cryptofelon",
+	"homepage": "https://github.com/cryptofelon/styletyper/tree/main/packages/vite-plugin-styletyper#readme",
+	"bugs": {
+		"url": "https://github.com/cryptofelon/styletyper/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/cryptofelon/styletyper.git",
+		"directory": "packages/vite-plugin-styletyper"
+	},
+	"keywords": [
+		"vite",
+		"vite-plugin",
+		"scss",
+		"sass",
+		"css-modules",
+		"typescript",
+		"dts",
+		"styletyper"
+	],
+	"engines": {
+		"node": ">=20"
+	},
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"dist"
+	],
+	"publishConfig": {
+		"access": "public",
+		"provenance": true
+	},
+	"scripts": {
+		"build": "tsdown",
+		"prepack": "tsdown",
+		"prepare": "tsdown",
+		"dev": "tsdown --watch",
+		"clean": "rm -rf dist .tsbuildinfo",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"styletyper": "workspace:*"
+	},
+	"peerDependencies": {
+		"vite": "^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0"
+	},
+	"devDependencies": {
+		"@types/node": "^24.12.4",
+		"sass-embedded": "^1.97.3",
+		"tsdown": "^0.22.1",
+		"typescript": "^5.9.3",
+		"vite": "^8.1.3",
+		"vitest": "^4.1.8"
+	}
+}

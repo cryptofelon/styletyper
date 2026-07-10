@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405" width="720" height="405" role="img" aria-labelledby="dt dd">
-<title id="dt">scss-dts demo</title>
+<title id="dt">styletyper demo</title>
 <desc id="dd">Typing styles. in a TSX file shows autocomplete of SCSS class names; a typo gets a red squiggle with a TypeScript error; pressing F12 jumps to the .button rule in the .scss file.</desc>
 <style>
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:14px}
@@ -99,7 +99,7 @@
 <circle cx="24" cy="390" r="3.4" fill="#89d185"/>
 <text class="sans" x="36" y="394.5" font-size="12.5" fill="#9aa2ad">F12 on styles.button lands on the .button rule in the .scss</text>
 </g>
-<text class="sans" x="700" y="394.5" font-size="12" text-anchor="end" fill="#5b6270">scss-dts</text>
+<text class="sans" x="700" y="394.5" font-size="12" text-anchor="end" fill="#5b6270">styletyper</text>
 </g>
 <rect x="0.5" y="0.5" width="719" height="404" rx="11.5" fill="none" stroke="#2c313a"/>
 </svg>

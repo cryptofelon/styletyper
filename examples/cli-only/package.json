@@ -3,13 +3,13 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"gen": "scss-dts src",
-		"gen:watch": "scss-dts src --watch",
+		"gen": "styletyper src",
+		"gen:watch": "styletyper src --watch",
 		"build": "tsc --noEmit",
 		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {
-		"@anterra/scss-dts": "workspace:*",
+		"styletyper": "workspace:*",
 		"typescript": "^5.9.3"
 	}
 }
