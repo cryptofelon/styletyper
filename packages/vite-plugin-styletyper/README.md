@@ -23,7 +23,10 @@ the [`styletyper`](https://www.npmjs.com/package/styletyper) engine. Full docs:
 npm i -D vite-plugin-styletyper
 ```
 
-`vite` is a peer dependency (5, 6, 7, or 8). The `styletyper` engine comes with it.
+`vite` is a peer dependency (5, 6, 7, or 8) — you already have it in a Vite app.
+The `styletyper` engine is pulled in automatically as a dependency of this
+plugin, so you don't install it separately. (Vite lives only in this package;
+the engine itself has no dependency on it.)
 
 ## Usage
 
