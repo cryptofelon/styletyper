@@ -1,22 +1,24 @@
-# scss-dts
+# styletyper
 
-[![CI](https://github.com/AnterraGG/scss-dts/actions/workflows/ci.yml/badge.svg)](https://github.com/AnterraGG/scss-dts/actions/workflows/ci.yml)
-<!-- Uncomment after the first npm publish (it 404s until then):
-[![npm](https://img.shields.io/npm/v/%40anterra%2Fscss-dts?label=%40anterra%2Fscss-dts)](https://www.npmjs.com/package/@anterra/scss-dts)
+[![CI](https://github.com/cryptofelon/styletyper/actions/workflows/ci.yml/badge.svg)](https://github.com/cryptofelon/styletyper/actions/workflows/ci.yml)
+<!-- Uncomment after the first npm publish (they 404 until then):
+[![npm (vite-plugin-styletyper)](https://img.shields.io/npm/v/vite-plugin-styletyper?label=vite-plugin-styletyper)](https://www.npmjs.com/package/vite-plugin-styletyper)
+[![npm (styletyper)](https://img.shields.io/npm/v/styletyper?label=styletyper)](https://www.npmjs.com/package/styletyper)
 -->
 
 **Type-safe CSS Modules for TypeScript — generated automatically while you
 work.** Your class names show up in autocomplete, a typo'd, renamed, or deleted
 class is a compile-time error, and **Go to Definition works in any tsserver
-editor with zero setup — no plugin, no tsconfig edits**: F12 on `styles.button`
-lands on the `.button { … }` rule. Broken styles fail the build — not
-production.
+editor with zero setup — no editor plugin, no tsconfig edits**: F12 on
+`styles.button` lands on the `.button { … }` rule. Broken styles fail the build
+— not production.
 
 Covers **SCSS, plain CSS, and indented Sass** (`*.module.{scss,css,sass}`).
-Works with **any Vite app** — React, Vue, Svelte, vanilla — via the Vite
-plugin, and with **any TypeScript project at all** via the CLI's watch mode:
-Next.js, webpack, esbuild, plain `tsc`. No framework required, no manual
-codegen step, ever.
+Works with **any Vite app** — React, Vue, Svelte, vanilla — via
+[`vite-plugin-styletyper`](./packages/vite-plugin-styletyper), and with **any
+TypeScript project at all** via the [`styletyper`](./packages/styletyper) CLI's
+watch mode: Next.js, webpack, esbuild, plain `tsc`. No framework required, no
+manual codegen step, ever.
 
 <!--
   The demos below are self-contained animated SVGs. They can be swapped for
@@ -43,7 +45,7 @@ styles.buton;         // ❌ compile-time error — did you mean 'button'?
    *"Did you mean 'button'?"*, in the editor and in CI. Rename or delete a class
    and TypeScript lists every usage that just broke.
 2. **Fully automatic.** Save — or create — a `.module.scss` while `vite dev` or
-   `scss-dts --watch` is running and its types are already there. There is no
+   `styletyper --watch` is running and its types are already there. There is no
    codegen command to run, so there are no stale types to debug.
 3. **Navigable, with zero editor setup.** F12 on `styles.button` lands on the
    `.button { … }` rule in the stylesheet — natively, in every editor that runs
@@ -66,7 +68,7 @@ and its types just appear:
 | Typed codegen you run by hand | **Stale.** Real types — until someone forgets the command and the types silently stop matching the stylesheet. |
 | A loader- or bundler-specific typing integration | **Locked in.** Works inside one framework's pipeline, with the setup to match. |
 
-scss-dts is the remaining square: **actually typed** (a named export per
+styletyper is the remaining square: **actually typed** (a named export per
 class), **fully automatic** (regenerated on save while a dev server or watcher
 runs), **one line of setup**, and **not tied to a bundler** — the CLI gives
 every TypeScript project the same behavior.
@@ -74,27 +76,28 @@ every TypeScript project the same behavior.
 ## Quick start (Vite)
 
 ```sh
-npm i -D @anterra/scss-dts
+npm i -D vite-plugin-styletyper
 ```
 
 ```ts
 // vite.config.ts
-import { scssDts } from "@anterra/scss-dts/vite";
 import { defineConfig } from "vite";
+import styletyper from "vite-plugin-styletyper";
 
-export default defineConfig({ plugins: [scssDts()] });
+export default defineConfig({ plugins: [styletyper()] });
 ```
 
 Run `vite` — typings appear next to each `*.module.{scss,css,sass}` and stay in
 sync on save. That's the whole setup: autocomplete, compile-time errors, and
-F12 into the stylesheet all work from here.
+F12 into the stylesheet all work from here. (The plugin pulls in the
+[`styletyper`](./packages/styletyper) engine for you.)
 
 ## Quick start (no Vite — any TypeScript project)
 
 ```sh
-npm i -D @anterra/scss-dts
-npx scss-dts src            # one-shot: types for src/**/*.module.{scss,css,sass}
-npx scss-dts src --watch    # regenerate on save
+npm i -D styletyper
+npx styletyper src            # one-shot: types for src/**/*.module.{scss,css,sass}
+npx styletyper src --watch    # regenerate on save
 ```
 
 The CLI never loads Vite — it just writes sibling `.d.ts` files, so it coexists
@@ -109,15 +112,15 @@ identifier back at its selector — and tsserver follows declaration maps into
 TypeScript silently refuses declaration maps that inline `sourcesContent`, so
 the generator deliberately never inlines it. Both behaviors are pinned against
 a **real tsserver** in
-[`tsserver.integration.test.ts`](./packages/scss-dts/test/tsserver.integration.test.ts).
+[`tsserver.integration.test.ts`](./packages/styletyper/test/tsserver.integration.test.ts).
 
 ## Compatibility
 
 | | |
 |---|---|
 | **Stylesheets** | `*.module.scss`, `*.module.css` (incl. native CSS nesting), and `*.module.sass` (indented) — all through the same native pipeline; syntax is picked from the extension. Less is not supported. |
-| **Vite** | 5, 6, 7, or 8 (optional peer). Any framework on top — React, Vue, Svelte, Solid, vanilla — the plugin only reacts to module stylesheets and never rewrites your CSS. |
-| **No Vite** | The CLI (`scss-dts`, `scss-dts --watch`) works in any TypeScript project — Next.js, webpack, esbuild, Rollup, plain `tsc` — because it only writes sibling `.d.ts` files; nothing hooks the bundler. |
+| **Vite** | 5, 6, 7, or 8 (peer of `vite-plugin-styletyper`). Any framework on top — React, Vue, Svelte, Solid, vanilla — the plugin only reacts to module stylesheets and never rewrites your CSS. |
+| **No Vite** | The `styletyper` CLI (`styletyper`, `styletyper --watch`) works in any TypeScript project — Next.js, webpack, esbuild, Rollup, plain `tsc` — because it only writes sibling `.d.ts` files; nothing hooks the bundler. |
 | **TypeScript** | Any modern TypeScript: the generated `.d.ts` are plain declaration files resolved with zero config, and Go-to-Definition uses tsserver's built-in declaration-map support. |
 | **Node** | ≥ 20. CI smoke-tests the packed tarball on Node 20 and runs the full toolchain on 22/24. |
 | **Package manager** | npm, pnpm, yarn, or bun — nothing package-manager-specific. |
@@ -152,18 +155,18 @@ each class back at its selector. TypeScript picks the `.d.ts` up through its
 normal resolution; tsserver follows the `.d.ts.map` when you hit F12.
 
 ```
-X.module.scss ──(scss-dts: sass-embedded → Lightning CSS)──► X.module.scss.d.ts
-                                                             X.module.scss.d.ts.map
-                                                                      │
-   editor F12 on styles.foo ◄──(tsserver's native declaration maps)──┘
+X.module.scss ──(styletyper: sass-embedded → Lightning CSS)──► X.module.scss.d.ts
+                                                               X.module.scss.d.ts.map
+                                                                        │
+   editor F12 on styles.foo ◄───(tsserver's native declaration maps)───┘
 ```
 
 The `.d.ts` + `.d.ts.map` pair is a stable file contract, pinned by
-[`map-contract.test.ts`](./packages/scss-dts/test/map-contract.test.ts).
+[`map-contract.test.ts`](./packages/styletyper/test/map-contract.test.ts).
 
 ## Prior art & alternatives
 
-scss-dts stands on a decade of prior work — credit where due, and honest
+styletyper stands on a decade of prior work — credit where due, and honest
 pointers if another tool fits you better:
 
 | | Go to Def | Rename / find-refs | SCSS | Sass (indented) | Plain CSS | Less | Vite plugin | camelCase keys |
@@ -172,13 +175,13 @@ pointers if another tool fits you better:
 | [typed-scss-modules](https://github.com/skovy/typed-scss-modules) | 🛑 | 🛑 | ✅ | 🛑 | 🛑 | 🛑 | 🛑 | ✅ |
 | [happy-css-modules](https://github.com/mizdra/happy-css-modules) | ✅ | 🛑 | ✅ | 🛑 | ✅ | ✅ | 🛑 | ✅ |
 | [css-modules-kit](https://github.com/mizdra/css-modules-kit) | ✅ | ✅ | 🛑 | 🛑 | ✅ | 🛑 | 🛑 | 🛑 |
-| **scss-dts** | ✅ | 🛑 ([roadmap](#roadmap)) | ✅ | ✅ | ✅ | 🛑 | ✅ | ✅ |
+| **styletyper** | ✅ | 🛑 ([roadmap](#roadmap)) | ✅ | ✅ | ✅ | 🛑 | ✅ | ✅ |
 
 - [`typed-css-modules`](https://github.com/Quramy/typed-css-modules) started
   this whole category; [`typed-scss-modules`](https://github.com/skovy/typed-scss-modules)
   brought it to SCSS.
 - [`happy-css-modules`](https://github.com/mizdra/happy-css-modules) proved the
-  native declaration-map path that scss-dts uses for zero-setup Go to
+  native declaration-map path that styletyper uses for zero-setup Go to
   Definition. It also covers Less; note its README recommends migrating to its
   successor.
 - [`css-modules-kit`](https://github.com/mizdra/css-modules-kit) — that
@@ -207,8 +210,9 @@ runtime cost to the generator:
 
 | Package | What it is |
 |---|---|
-| [`@anterra/scss-dts`](./packages/scss-dts) | The product: programmatic API + `scss-dts` CLI + Vite plugin (`@anterra/scss-dts/vite`). Emits the typed `.d.ts` and its `.d.ts.map`. |
-| [`@anterra/typescript-plugin-scss-dts`](./packages/typescript-plugin-scss-dts) | Retired before release (private, unpublished): tsserver follows the generated maps natively, so its remapping is unnecessary. The name is reserved for the roadmap's optional editor suite. |
+| [`styletyper`](./packages/styletyper) | The engine: programmatic API + the `styletyper` CLI. Emits the typed `.d.ts` and its `.d.ts.map`. Everything else builds on this. |
+| [`vite-plugin-styletyper`](./packages/vite-plugin-styletyper) | The Vite plugin — the front door for Vite apps. Thin wrapper over `styletyper`; regenerates a file's types on save (dev) and emits all of them on build (CI). |
+| [`typescript-plugin-styletyper`](./packages/typescript-plugin-styletyper) | Retired before release (private, unpublished): tsserver follows the generated maps natively, so its remapping is unnecessary. The name is reserved for the roadmap's optional editor suite. |
 
 ## Examples
 
@@ -223,4 +227,4 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 
-[MIT](./LICENSE) © Anterra
+[MIT](./LICENSE) © cryptofelon

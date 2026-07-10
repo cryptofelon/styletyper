@@ -1,0 +1,60 @@
+{
+	"name": "typescript-plugin-styletyper",
+	"version": "0.1.0",
+	"private": true,
+	"type": "commonjs",
+	"description": "TypeScript language-service plugin: 'Go to Definition' on a CSS-module class member jumps to the .scss class, by following the .d.ts.map emitted by styletyper. Zero runtime deps (decoder bundled), no sass. Retired — not currently published.",
+	"license": "MIT",
+	"author": "cryptofelon",
+	"homepage": "https://github.com/cryptofelon/styletyper/tree/main/packages/typescript-plugin-styletyper#readme",
+	"bugs": {
+		"url": "https://github.com/cryptofelon/styletyper/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/cryptofelon/styletyper.git",
+		"directory": "packages/typescript-plugin-styletyper"
+	},
+	"keywords": [
+		"typescript",
+		"typescript-plugin",
+		"css-modules",
+		"scss",
+		"go-to-definition"
+	],
+	"engines": {
+		"node": ">=20"
+	},
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"require": "./dist/index.js",
+			"default": "./dist/index.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "tsdown",
+		"prepack": "tsdown",
+		"prepare": "tsdown",
+		"clean": "rm -rf dist .tsbuildinfo",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"peerDependencies": {
+		"typescript": ">=5.0.0"
+	},
+	"devDependencies": {
+		"styletyper": "workspace:*",
+		"@jridgewell/sourcemap-codec": "^1.5.5",
+		"@types/node": "^24.12.4",
+		"tsdown": "^0.22.1",
+		"typescript": "^5.9.3",
+		"vitest": "^4.1.8"
+	}
+}

@@ -8,7 +8,7 @@
 
 ## Tool versions
 
-- scss-dts `0.1.0`
+- styletyper `0.1.0`
 - happy-css-modules `5.0.2`
 - typed-scss-modules `8.1.1`
 - typed-css-modules `0.9.1`
@@ -16,7 +16,7 @@
 
 ## SCSS — cold (no outputs, no caches)
 
-| Scale | scss-dts | happy-css-modules | typed-scss-modules |
+| Scale | styletyper | happy-css-modules | typed-scss-modules |
 |---|---|---|---|
 | 10 files × 20 classes | 187 ms (176 ms–217 ms) | 341 ms (332 ms–385 ms) | 475 ms (452 ms–486 ms) |
 | 50 files × 20 classes | 222 ms (216 ms–260 ms) | 548 ms (543 ms–553 ms) | 639 ms (622 ms–735 ms) |
@@ -25,7 +25,7 @@
 
 ## SCSS — warm rerun (outputs present, nothing changed)
 
-| Scale | scss-dts | happy-css-modules | typed-scss-modules |
+| Scale | styletyper | happy-css-modules | typed-scss-modules |
 |---|---|---|---|
 | 10 files × 20 classes | 190 ms (183 ms–211 ms) | 117 ms (113 ms–162 ms) | 457 ms (447 ms–463 ms) |
 | 50 files × 20 classes | 234 ms (218 ms–252 ms) | 124 ms (119 ms–139 ms) | 644 ms (610 ms–649 ms) |
@@ -34,7 +34,7 @@
 
 ## SCSS — class density, cold (200 files)
 
-| Density | scss-dts | happy-css-modules | typed-scss-modules |
+| Density | styletyper | happy-css-modules | typed-scss-modules |
 |---|---|---|---|
 | 200 files × 5 classes | 311 ms (306 ms–322 ms) | 1111 ms (1066 ms–1185 ms) | 913 ms (899 ms–975 ms) |
 | 200 files × 20 classes | 336 ms (323 ms–364 ms) | 1321 ms (1203 ms–1363 ms) | 1156 ms (1132 ms–1182 ms) |
@@ -42,12 +42,12 @@
 
 ## Plain CSS — cold
 
-| Set | scss-dts | happy-css-modules | typed-css-modules | css-modules-kit codegen |
+| Set | styletyper | happy-css-modules | typed-css-modules | css-modules-kit codegen |
 |---|---|---|---|---|
 | 200 files × 20 classes | 330 ms (318 ms–404 ms) | 1179 ms (1161 ms–1305 ms) | 346 ms (333 ms–388 ms) | 377 ms (374 ms–379 ms) |
 
 ## Plain CSS — warm rerun
 
-| Set | scss-dts | happy-css-modules | typed-css-modules | css-modules-kit codegen |
+| Set | styletyper | happy-css-modules | typed-css-modules | css-modules-kit codegen |
 |---|---|---|---|---|
 | 200 files × 20 classes | 306 ms (298 ms–309 ms) | 158 ms (148 ms–198 ms) | 332 ms (326 ms–351 ms) | 362 ms (356 ms–385 ms) |

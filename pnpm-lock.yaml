@@ -26,9 +26,6 @@ importers:
 
   bench:
     devDependencies:
-      '@anterra/scss-dts':
-        specifier: workspace:*
-        version: link:../packages/scss-dts
       '@css-modules-kit/codegen':
         specifier: 1.3.0
         version: 1.3.0(typescript@5.9.3)
@@ -41,6 +38,9 @@ importers:
       sass:
         specifier: 1.101.0
         version: 1.101.0
+      styletyper:
+        specifier: workspace:*
+        version: link:../packages/styletyper
       typed-css-modules:
         specifier: 0.9.1
         version: 0.9.1
@@ -53,18 +53,15 @@ importers:
 
   examples/cli-only:
     devDependencies:
-      '@anterra/scss-dts':
+      styletyper:
         specifier: workspace:*
-        version: link:../../packages/scss-dts
+        version: link:../../packages/styletyper
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
 
   examples/vite-app:
     devDependencies:
-      '@anterra/scss-dts':
-        specifier: workspace:*
-        version: link:../../packages/scss-dts
       sass-embedded:
         specifier: ^1.97.3
         version: 1.100.0
@@ -73,9 +70,12 @@ importers:
         version: 5.9.3
       vite:
         specifier: ^8.1.3
-        version: 8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.100.0)
+        version: 8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.101.0)
+      vite-plugin-styletyper:
+        specifier: workspace:*
+        version: link:../../packages/vite-plugin-styletyper
 
-  packages/scss-dts:
+  packages/styletyper:
     dependencies:
       '@jridgewell/sourcemap-codec':
         specifier: ^1.5.5
@@ -99,30 +99,52 @@ importers:
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
-      vite:
-        specifier: ^8.1.3
-        version: 8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.100.0)
       vitest:
         specifier: ^4.1.8
-        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.100.0))
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.101.0))
 
-  packages/typescript-plugin-scss-dts:
+  packages/typescript-plugin-styletyper:
     devDependencies:
-      '@anterra/scss-dts':
-        specifier: workspace:*
-        version: link:../scss-dts
       '@jridgewell/sourcemap-codec':
         specifier: ^1.5.5
         version: 1.5.5
       '@types/node':
         specifier: ^24.12.4
         version: 24.13.2
+      styletyper:
+        specifier: workspace:*
+        version: link:../styletyper
       tsdown:
         specifier: ^0.22.1
         version: 0.22.3(@arethetypeswrong/core@0.18.4)(publint@0.3.21)(typescript@5.9.3)
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
+      vitest:
+        specifier: ^4.1.8
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.101.0))
+
+  packages/vite-plugin-styletyper:
+    dependencies:
+      styletyper:
+        specifier: workspace:*
+        version: link:../styletyper
+    devDependencies:
+      '@types/node':
+        specifier: ^24.12.4
+        version: 24.13.2
+      sass-embedded:
+        specifier: ^1.97.3
+        version: 1.100.0
+      tsdown:
+        specifier: ^0.22.1
+        version: 0.22.3(@arethetypeswrong/core@0.18.4)(publint@0.3.21)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vite:
+        specifier: ^8.1.3
+        version: 8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.101.0)
       vitest:
         specifier: ^4.1.8
         version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.101.0))
@@ -3063,14 +3085,6 @@ snapshots:
       chai: 6.2.2
       tinyrainbow: 3.1.0
 
-  '@vitest/mocker@4.1.10(vite@8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.100.0))':
-    dependencies:
-      '@vitest/spy': 4.1.10
-      estree-walker: 3.0.3
-      magic-string: 0.30.21
-    optionalDependencies:
-      vite: 8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.100.0)
-
   '@vitest/mocker@4.1.10(vite@8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.101.0))':
     dependencies:
       '@vitest/spy': 4.1.10
@@ -4343,19 +4357,6 @@ snapshots:
 
   varint@6.0.0: {}
 
-  vite@8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.100.0):
-    dependencies:
-      lightningcss: 1.32.0
-      picomatch: 4.0.5
-      postcss: 8.5.16
-      rolldown: 1.1.4
-      tinyglobby: 0.2.17
-    optionalDependencies:
-      '@types/node': 24.13.2
-      fsevents: 2.3.3
-      sass: 1.100.0
-      sass-embedded: 1.100.0
-
   vite@8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.101.0):
     dependencies:
       lightningcss: 1.32.0
@@ -4368,33 +4369,6 @@ snapshots:
       fsevents: 2.3.3
       sass: 1.101.0
       sass-embedded: 1.100.0
-
-  vitest@4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.100.0)):
-    dependencies:
-      '@vitest/expect': 4.1.10
-      '@vitest/mocker': 4.1.10(vite@8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.100.0))
-      '@vitest/pretty-format': 4.1.10
-      '@vitest/runner': 4.1.10
-      '@vitest/snapshot': 4.1.10
-      '@vitest/spy': 4.1.10
-      '@vitest/utils': 4.1.10
-      es-module-lexer: 2.3.0
-      expect-type: 1.4.0
-      magic-string: 0.30.21
-      obug: 2.1.3
-      pathe: 2.0.3
-      picomatch: 4.0.5
-      std-env: 4.1.0
-      tinybench: 2.9.0
-      tinyexec: 1.2.4
-      tinyglobby: 0.2.17
-      tinyrainbow: 3.1.0
-      vite: 8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.100.0)
-      why-is-node-running: 2.3.0
-    optionalDependencies:
-      '@types/node': 24.13.2
-    transitivePeerDependencies:
-      - msw
 
   vitest@4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(sass-embedded@1.100.0)(sass@1.101.0)):
     dependencies:

@@ -16,7 +16,7 @@ const SAVES = 7;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const TOOLS = {
-	"scss-dts": [path.join(BIN, "scss-dts"), ["src", "--watch"]],
+	styletyper: [path.join(BIN, "styletyper"), ["src", "--watch"]],
 	"happy-css-modules": [
 		path.join(BIN, "hcm"),
 		[

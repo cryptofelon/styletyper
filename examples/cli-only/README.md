@@ -1,10 +1,10 @@
 # Example: CLI only (zero Vite)
 
 Typed SCSS modules in a plain TypeScript project — no Vite, no bundler plugin.
-The `scss-dts` CLI generates the typings; `tsc` and your editor consume them.
+The `styletyper` CLI generates the typings; `tsc` and your editor consume them.
 
-- **`package.json`** — `"gen": "scss-dts src"` (one-shot) and
-  `"gen:watch": "scss-dts src --watch"` (regenerate on save).
+- **`package.json`** — `"gen": "styletyper src"` (one-shot) and
+  `"gen:watch": "styletyper src --watch"` (regenerate on save).
 - **`src/Card.module.scss.d.ts`** (+ `.d.ts.map`) is committed so the typed
   import in `src/index.ts` is visible right here on GitHub. "Go to Definition"
   on `styles.card__title` lands on the `&__title` line in `Card.module.scss`

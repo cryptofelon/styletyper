@@ -1,5 +1,5 @@
 {
-	"name": "scss-dts-bench",
+	"name": "styletyper-bench",
 	"private": true,
 	"type": "module",
 	"description": "Committed benchmark harness — deterministic fixtures + hyperfine runner. Never published; not part of CI.",
@@ -8,7 +8,7 @@
 		"bench:watch-latency": "node watch-latency.mjs"
 	},
 	"devDependencies": {
-		"@anterra/scss-dts": "workspace:*",
+		"styletyper": "workspace:*",
 		"@css-modules-kit/codegen": "1.3.0",
 		"happy-css-modules": "5.0.2",
 		"postcss": "8.5.16",
