@@ -35,8 +35,20 @@ export async function generateDts(
 	scssPath: string,
 	opts: GenerateOptions = {},
 ): Promise<GenerateResult> {
+	// Content cache (opt-in): skip the sass + Lightning CSS compile entirely when
+	// this stylesheet and its `@use` closure are byte-identical to the last run and
+	// the outputs are still present. `wrote: false` — nothing was regenerated.
+	if (opts.cache) {
+		const hit = await opts.cache.isFresh(scssPath, opts);
+		if (hit) return { classNames: hit.classNames, wrote: false };
+	}
+
 	const source = await readFile(scssPath, "utf8");
-	const { classNames, css, map } = await extractClasses(scssPath, source, opts);
+	const { classNames, css, map, loadedFiles } = await extractClasses(
+		scssPath,
+		source,
+		opts,
+	);
 
 	const baseName = path.basename(scssPath);
 	const dtsPath = `${scssPath}.d.ts`;
@@ -60,6 +72,9 @@ export async function generateDts(
 		mapPath,
 		`${JSON.stringify(declMap)}\n`,
 	);
+
+	// Record the compiled closure so the next run can short-circuit above.
+	await opts.cache?.record(scssPath, opts, classNames, loadedFiles);
 
 	return { classNames, wrote: wroteDts || wroteMap };
 }

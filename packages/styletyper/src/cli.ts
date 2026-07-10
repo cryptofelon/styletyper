@@ -3,6 +3,7 @@ import { watch } from "node:fs";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { createCache } from "./cache";
 import { disposeCompiler } from "./compiler";
 import { mapWithConcurrency } from "./concurrency";
 import { generateDts } from "./generate";
@@ -27,6 +28,7 @@ const { values, positionals } = parseArgs({
 		cwd: { type: "string" },
 		"locals-convention": { type: "string" },
 		"silence-deprecations": { type: "string" },
+		"no-cache": { type: "boolean", default: false },
 	},
 	allowPositionals: true,
 });
@@ -55,6 +57,9 @@ const genOptions: GenerateOptions = {
 	silenceDeprecations: values["silence-deprecations"]
 		? values["silence-deprecations"].split(",").map((s) => s.trim())
 		: undefined,
+	// Persistent content cache: an unchanged re-run skips the compile. `--no-cache`
+	// forces a full recompile (e.g. to rule the cache out when debugging).
+	cache: values["no-cache"] ? undefined : await createCache(cwd),
 };
 
 async function generateOne(file: string): Promise<void> {
@@ -76,6 +81,7 @@ async function generateAll(): Promise<void> {
 	}
 	const start = performance.now();
 	await mapWithConcurrency(files, CONCURRENCY, generateOne);
+	await genOptions.cache?.save();
 	const ms = Math.round(performance.now() - start);
 	console.log(
 		`[styletyper] generated typings for ${files.length} *.module.{scss,css,sass} file(s) in ${ms}ms`,
@@ -101,6 +107,7 @@ if (!values.watch) {
 		pending.clear();
 		void (async () => {
 			await mapWithConcurrency(batch, CONCURRENCY, generateOne);
+			await genOptions.cache?.save();
 			console.log(`[styletyper] regenerated ${batch.length} file(s)`);
 		})();
 	};

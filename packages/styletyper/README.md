@@ -50,7 +50,13 @@ styletyper [dir]                         # default dir: src
   --cwd <dir>                            # package root (NodePackageImporter anchor)
   --locals-convention <c>                # camelCase (default) | dashes | camelCaseOnly | dashesOnly
   --silence-deprecations <a,b,…>         # Dart Sass deprecation ids to silence
+  --no-cache                             # force a full recompile (ignore the on-disk cache)
 ```
+
+Runs are cached: an unchanged re-run skips the compile and finishes in
+milliseconds. The cache lives in `node_modules/.cache/styletyper/` and is keyed
+by each stylesheet's `@use` closure (size + mtime), so editing any partial
+regenerates the modules that depend on it.
 
 ```sh
 styletyper                                        # src/**/*.module.{scss,css,sass}

@@ -1,7 +1,5 @@
 import path from "node:path";
-import { pathToFileURL } from "node:url";
-import { transform } from "lightningcss";
-import { NodePackageImporter } from "sass-embedded";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { getCompiler } from "./compiler";
 import { packageSpecifierImporter } from "./importer";
 import type { CompileOptions } from "./options";
@@ -18,6 +16,13 @@ export interface ExtractResult {
 	 * concatenated string, so its source coordinates would be offset by the prelude.
 	 */
 	map?: SassSourceMap;
+	/**
+	 * Every file sass loaded for this compile — the stylesheet itself plus every
+	 * `@use`d partial — as absolute fs paths. The content cache hashes this closure
+	 * so an edit to any partial invalidates the dependent module. Non-`file:` URLs
+	 * (none today, but sass permits them) are dropped.
+	 */
+	loadedFiles: string[];
 }
 
 /**
@@ -48,6 +53,9 @@ export async function extractClasses(
 		);
 	}
 	const packageDir = opts.packageDir ?? process.cwd();
+	// Loaded lazily (this function only runs on a cache miss) so a fully cache-hit
+	// run never pays to load the native sass-embedded / Lightning CSS bindings.
+	const { NodePackageImporter } = await import("sass-embedded");
 	// Order: our exports-aware package-specifier importer first (handles bare
 	// `@use "@scope/pkg/…"`), then NodePackageImporter for `pkg:` URLs.
 	const importers = [
@@ -63,6 +71,7 @@ export async function extractClasses(
 
 	let css: string;
 	let map: SassSourceMap | undefined;
+	let loadedFiles: string[];
 	try {
 		const compiler = await getCompiler();
 		// `sourceMap: true` gives the CSS→SCSS map used to pin nested/BEM classes.
@@ -85,6 +94,9 @@ export async function extractClasses(
 		css = result.css;
 		map =
 			"sourceMap" in result ? (result.sourceMap as SassSourceMap) : undefined;
+		loadedFiles = result.loadedUrls
+			.filter((u) => u.protocol === "file:")
+			.map((u) => fileURLToPath(u));
 	} catch (err) {
 		throw new Error(
 			`[styletyper] SCSS compile failed for ${scssPath}: ${(err as Error).message}`,
@@ -94,6 +106,7 @@ export async function extractClasses(
 
 	let classNames: string[];
 	try {
+		const { transform } = await import("lightningcss");
 		const { exports } = transform({
 			filename: scssPath,
 			code: Buffer.from(css),
@@ -115,5 +128,5 @@ export async function extractClasses(
 		);
 	}
 
-	return { classNames, css, map };
+	return { classNames, css, map, loadedFiles };
 }

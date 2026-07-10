@@ -13,6 +13,8 @@ export {
 	scanModuleStylesheets,
 } from "./scan";
 export { disposeCompiler } from "./compiler";
+export { createCache } from "./cache";
+export type { DtsCache } from "./cache";
 export type {
 	CompileOptions,
 	GenerateOptions,
