@@ -73,8 +73,9 @@ styles.buton;         // ❌ compile-time error: did you mean 'button'?
   [How that works.](#how-go-to-definition-works)
 - **Every style type, mixed freely.** SCSS, plain CSS, and indented Sass side by
   side in the same project. Detected per file — no configuration, ever.
-- **Fastest in its class.** Native Dart Sass + Lightning CSS (Rust), multiples
-  faster than the JS-Sass typegen tools on every [benchmark](#performance).
+- **Fastest in its class.** Native Dart Sass + Lightning CSS (Rust) — multiples
+  faster than the JS-Sass typegen tools at generating types
+  ([benchmarks](#performance)).
 
 Here it is end to end — a new stylesheet is saved and its types just appear:
 
