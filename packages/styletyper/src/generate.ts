@@ -6,7 +6,7 @@ import type { GenerateOptions } from "./options";
 import { buildDeclarationMap } from "./sourcemap";
 
 export interface GenerateResult {
-	/** Class names extracted from the SCSS (original, un-camelCased). */
+	/** Class names extracted from the stylesheet (original, un-camelCased). */
 	classNames: string[];
 	/** True if either the `.d.ts` or `.d.ts.map` was (re)written. */
 	wrote: boolean;
@@ -31,7 +31,7 @@ async function writeIfChanged(file: string, content: string): Promise<boolean> {
  * resolves `import "./X.module.scss"` to `X.module.scss.d.ts` via its
  * extension-append lookup, so no `allowArbitraryExtensions` flag is needed.
  */
-export async function generateScssDts(
+export async function generateDts(
 	scssPath: string,
 	opts: GenerateOptions = {},
 ): Promise<GenerateResult> {

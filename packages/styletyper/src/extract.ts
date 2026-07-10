@@ -8,7 +8,7 @@ import type { CompileOptions } from "./options";
 import type { SassSourceMap } from "./sourcemap";
 
 export interface ExtractResult {
-	/** Class names exactly as authored in the SCSS, e.g. `["chip","size-sm",…]`. */
+	/** Class names exactly as authored in the stylesheet, e.g. `["chip","size-sm",…]`. */
 	classNames: string[];
 	/** Compiled CSS (retained for source-map work / debugging). */
 	css: string;

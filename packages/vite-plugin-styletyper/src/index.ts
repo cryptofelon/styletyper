@@ -1,7 +1,7 @@
 import {
 	disposeCompiler,
 	findWorkspaceRoot,
-	generateScssDts,
+	generateDts,
 	isModuleStylesheet,
 	type LocalsConvention,
 	nearestPackageDir,
@@ -102,7 +102,7 @@ export function styletyper(options: StyletyperPluginOptions = {}): Plugin {
 			if (!enabled) return null;
 			const file = id.split("?", 1)[0];
 			if (file.startsWith("\0") || !isModuleStylesheet(file)) return null;
-			await generateScssDts(file, {
+			await generateDts(file, {
 				packageDir: await resolvePackageDir(file),
 				loadPaths,
 				localsConvention,

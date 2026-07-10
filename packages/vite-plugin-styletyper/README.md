@@ -1,34 +1,29 @@
 # vite-plugin-styletyper
 
-**Type-safe CSS Modules for Vite — generated automatically while you work.**
-Drop the plugin into `vite.config.ts` and every `*.module.{scss,css,sass}` gets
-a per-class TypeScript declaration next to it: class names autocomplete, a
-typo'd, renamed, or deleted class is a compile-time error, and **Go to
-Definition works in any tsserver editor with zero setup** (F12 on
-`styles.button` lands on the `.button { … }` rule — no editor plugin, no
-tsconfig edits).
+Type-safe CSS Modules for Vite, generated automatically as you work. Add the
+plugin and every `*.module.{scss,css,sass}` gets a per-class TypeScript
+declaration next to it: class names autocomplete, a typo'd or deleted class is a
+compile-time error, and **Go to Definition jumps from `styles.button` to the
+`.button` rule** — in any tsserver editor, no editor plugin, no config.
 
-Works with **any Vite app** — React, Vue, Svelte, Solid, vanilla — and covers
-**SCSS, plain CSS, and indented Sass**. It's a thin wrapper over the
-[`styletyper`](https://www.npmjs.com/package/styletyper) engine
-(`sass-embedded` + Lightning CSS); full docs, comparison table, and the
-compatibility matrix live in
+- **Zero configuration.** It reads what it needs from your Vite config. Just add
+  the plugin.
+- **Every style type, mixed freely.** SCSS, plain CSS, and indented Sass in the
+  same app — detected per file, nothing to set.
+- **Fastest in its class.** Native Dart Sass + Lightning CSS (Rust). See the
+  [benchmarks](https://github.com/cryptofelon/styletyper#performance).
+
+Works with any Vite app — React, Vue, Svelte, Solid, vanilla. Thin wrapper over
+the [`styletyper`](https://www.npmjs.com/package/styletyper) engine. Full docs:
 [the repo README](https://github.com/cryptofelon/styletyper#readme).
-
-<!-- Restore when the GitHub repo goes public (raw URLs 404 on a private repo):
-<p align="center">
-  <img src="https://raw.githubusercontent.com/cryptofelon/styletyper/main/docs/assets/demo.svg" width="720" alt="Animated demo: autocomplete of SCSS class names; a typo gets a red squiggle with a TypeScript error; F12 jumps to the .button rule in the .scss file">
-</p>
--->
 
 ## Install
 
 ```sh
-npm i -D vite-plugin-styletyper        # pnpm add -D / yarn add -D
+npm i -D vite-plugin-styletyper
 ```
 
-`vite` is a peer dependency (5, 6, 7, or 8). The `styletyper` engine is pulled
-in for you.
+`vite` is a peer dependency (5, 6, 7, or 8). The `styletyper` engine comes with it.
 
 ## Usage
 
@@ -37,47 +32,43 @@ in for you.
 import { defineConfig } from "vite";
 import styletyper from "vite-plugin-styletyper";
 
-export default defineConfig({
-  plugins: [styletyper()],
-});
+export default defineConfig({ plugins: [styletyper()] });
 ```
 
-Run `vite` — typings appear next to each `*.module.{scss,css,sass}` and stay in
-sync on save. It regenerates one file's types on save (`vite dev`, HMR) and all
-of them on `vite build`. Generation is a pure side effect — the plugin never
-rewrites the CSS, so Vite's own CSS pipeline is untouched.
+Run `vite`. Types appear next to each stylesheet and stay in sync on save
+(HMR); a build emits them all. Generation is a pure side effect — the plugin
+never rewrites your CSS.
 
 ```ts
 import styles from "./Button.module.scss";
 
-styles.button;        // ✅ autocompletes — the keys come from your .scss
-styles.buttonPrimary; // ✅ `&--primary` works too (camelCase alias)
-styles.buton;         // ❌ compile-time error — did you mean 'button'?
-// F12 on `styles.button` → Button.module.scss, the `.button { … }` rule
+styles.button;        // ✅ autocompletes
+styles.buttonPrimary; // ✅ `&--primary` too (camelCase alias)
+styles.buton;         // ❌ compile-time error: did you mean 'button'?
+// F12 on styles.button → the `.button { … }` rule
 ```
 
 ## Options
 
-By default the plugin reads everything it needs from your existing Vite config
-(`css.preprocessorOptions.scss.loadPaths`, `css.modules.localsConvention`), so
-`styletyper()` with no arguments is usually all you need.
+`styletyper()` with no arguments is usually all you need — it reads
+`css.preprocessorOptions.scss.loadPaths` and `css.modules.localsConvention` from
+your Vite config.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `enabledMode` | `["development", "production"]` | Which Vite modes the plugin runs in. Example: `["development"]` to skip generation on CI builds. |
-| `loadPaths` | `config.css.preprocessorOptions.scss.loadPaths` | Extra SCSS load paths for bare `@use "theme/…"` imports. Example: `["src/styles"]`. |
-| `localsConvention` | `config.css.modules.localsConvention` (else `camelCase`) | Which keys are emitted. Example: `"camelCaseOnly"`. Vite's function form can't be modelled; the plugin warns and falls back to `camelCase`. |
-| `silenceDeprecations` | `[]` | Dart Sass deprecation ids to silence. Example: `["import", "global-builtin"]`. |
+| `enabledMode` | `["development", "production"]` | Which Vite modes it runs in. `["development"]` skips CI builds. |
+| `loadPaths` | from Vite config | Extra SCSS load paths for bare `@use "theme/…"`. |
+| `localsConvention` | from Vite config (else `camelCase`) | Which keys are emitted. Vite's function form isn't supported — the plugin warns and falls back to `camelCase`. |
+| `silenceDeprecations` | `[]` | Dart Sass deprecation ids to silence. |
 
 The plugin `name` is `"styletyper"` (stable, so it can be located or pruned in a
-derived Vite config).
+derived config).
 
 ## Not using Vite?
 
-The [`styletyper`](https://www.npmjs.com/package/styletyper) package ships a CLI
-(`styletyper src --watch`) and a programmatic API that give any TypeScript
-project — Next.js, webpack, esbuild, plain `tsc` — the same behavior without a
-bundler integration.
+The [`styletyper`](https://www.npmjs.com/package/styletyper) package has a CLI
+(`styletyper src --watch`) and a programmatic API for any TypeScript project —
+Next.js, webpack, esbuild, plain `tsc`.
 
 ## License
 

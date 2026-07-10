@@ -27,7 +27,7 @@ export function isModuleStylesheet(fileName: string): boolean {
  * node_modules / build output dirs). No `fs.glob` → no experimental-API
  * warnings on Node 20/22.
  */
-export async function scanModuleScss(
+export async function scanModuleStylesheets(
 	dir: string,
 	out: string[] = [],
 ): Promise<string[]> {
@@ -40,7 +40,7 @@ export async function scanModuleScss(
 	for (const entry of entries) {
 		const full = path.join(dir, entry.name);
 		if (entry.isDirectory()) {
-			if (!SKIP_DIRS.has(entry.name)) await scanModuleScss(full, out);
+			if (!SKIP_DIRS.has(entry.name)) await scanModuleStylesheets(full, out);
 		} else if (isModuleStylesheet(entry.name)) {
 			out.push(full);
 		}

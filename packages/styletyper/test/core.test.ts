@@ -7,7 +7,7 @@ import { decode } from "@jridgewell/sourcemap-codec";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { disposeCompiler } from "../src/compiler";
 import { emitDts } from "../src/emit";
-import { generateScssDts } from "../src/generate";
+import { generateDts } from "../src/generate";
 import {
 	isExportableIdentifier,
 	isValidIdentifier,
@@ -86,9 +86,9 @@ describe("emitDts localsConvention", () => {
 	});
 });
 
-describe("generateScssDts (pipeline: sass-embedded → Lightning CSS → emit)", () => {
+describe("generateDts (pipeline: sass-embedded → Lightning CSS → emit)", () => {
 	it("compiles a .module.scss and writes a correct .d.ts + .d.ts.map", async () => {
-		const result = await generateScssDts(fixture, { packageDir: dir });
+		const result = await generateDts(fixture, { packageDir: dir });
 		expect([...result.classNames].sort()).toEqual([
 			"sample",
 			"size-sm",
@@ -140,7 +140,7 @@ describe("buildDeclarationMap — comment/string-aware locateClass", () => {
 	});
 });
 
-describe("generateScssDts (error paths)", () => {
+describe("generateDts (error paths)", () => {
 	let tmp: string;
 	beforeAll(() => {
 		tmp = mkdtempSync(path.join(tmpdir(), "styletyper-err-"));
@@ -150,7 +150,7 @@ describe("generateScssDts (error paths)", () => {
 	it("surfaces a human-readable error (with the file path) on a SCSS syntax error", async () => {
 		const bad = path.join(tmp, "Bad.module.scss");
 		writeFileSync(bad, ".x { color: ;\n"); // missing value → Sass parse error
-		await expect(generateScssDts(bad, { packageDir: tmp })).rejects.toThrow(
+		await expect(generateDts(bad, { packageDir: tmp })).rejects.toThrow(
 			/SCSS compile failed for .*Bad\.module\.scss/,
 		);
 	});
@@ -158,7 +158,7 @@ describe("generateScssDts (error paths)", () => {
 	it("emits a valid (empty) .d.ts for a module with zero exported classes", async () => {
 		const empty = path.join(tmp, "Empty.module.scss");
 		writeFileSync(empty, "$gap: 8px; // variables only, no class selectors\n");
-		const result = await generateScssDts(empty, { packageDir: tmp });
+		const result = await generateDts(empty, { packageDir: tmp });
 		expect(result.classNames).toEqual([]);
 		const out = await readFile(`${empty}.d.ts`, "utf8");
 		expect(out).toContain("declare const styles: {");
@@ -181,7 +181,7 @@ describe("nested/BEM source mapping (chained sass CSS→SCSS map)", () => {
 	it("maps &__el and &--mod to their real source line (not the file top)", async () => {
 		const file = path.join(tmp, "Card.module.scss");
 		writeFileSync(file, SCSS);
-		const result = await generateScssDts(file, { packageDir: tmp });
+		const result = await generateDts(file, { packageDir: tmp });
 		expect([...result.classNames].sort()).toEqual([
 			"card",
 			"card--active",

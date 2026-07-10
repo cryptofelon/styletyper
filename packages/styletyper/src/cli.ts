@@ -5,9 +5,9 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { disposeCompiler } from "./compiler";
 import { mapWithConcurrency } from "./concurrency";
-import { generateScssDts } from "./generate";
+import { generateDts } from "./generate";
 import type { GenerateOptions, LocalsConvention } from "./options";
-import { isModuleStylesheet, scanModuleScss } from "./scan";
+import { isModuleStylesheet, scanModuleStylesheets } from "./scan";
 
 // Cap concurrent file generation. Sass runs in one embedded process and Lightning
 // CSS is synchronous CPU work, so a moderate pool keeps the pipeline full without
@@ -59,7 +59,7 @@ const genOptions: GenerateOptions = {
 
 async function generateOne(file: string): Promise<void> {
 	try {
-		await generateScssDts(file, genOptions);
+		await generateDts(file, genOptions);
 	} catch (err) {
 		console.error((err as Error).message);
 		process.exitCode = 1;
@@ -67,7 +67,7 @@ async function generateOne(file: string): Promise<void> {
 }
 
 async function generateAll(): Promise<void> {
-	const files = await scanModuleScss(srcDir);
+	const files = await scanModuleStylesheets(srcDir);
 	if (files.length === 0) {
 		console.log(
 			`[styletyper] no *.module.{scss,css,sass} found under ${path.relative(cwd, srcDir) || "."} — nothing to do`,

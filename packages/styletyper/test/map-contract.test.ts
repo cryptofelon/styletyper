@@ -4,7 +4,7 @@ import path from "node:path";
 import { decode } from "@jridgewell/sourcemap-codec";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { disposeCompiler } from "../src/compiler";
-import { generateScssDts } from "../src/generate";
+import { generateDts } from "../src/generate";
 
 // FILE-FORMAT CONTRACT. The generated `X.module.scss.d.ts` + `X.module.scss.d.ts.map`
 // pair is a public interface: TypeScript resolves the `.d.ts` via extension-append
@@ -43,7 +43,7 @@ beforeAll(async () => {
 	dir = mkdtempSync(path.join(tmpdir(), "styletyper-map-contract-"));
 	scssPath = path.join(dir, "Badge.module.scss");
 	writeFileSync(scssPath, SCSS);
-	await generateScssDts(scssPath, { packageDir: dir });
+	await generateDts(scssPath, { packageDir: dir });
 	dtsText = readFileSync(`${scssPath}.d.ts`, "utf8");
 	map = JSON.parse(readFileSync(`${scssPath}.d.ts.map`, "utf8"));
 });
