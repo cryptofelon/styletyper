@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 import { watch } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { createCache } from "./cache";
 import { disposeCompiler } from "./compiler";
+import { loadConfig, resolveSettings } from "./config";
 import { mapWithConcurrency } from "./concurrency";
 import { generateDts } from "./generate";
-import type { GenerateOptions, LocalsConvention } from "./options";
+import type { GenerateOptions } from "./options";
 import { isModuleStylesheet, scanModuleStylesheets } from "./scan";
 
 // Cap concurrent file generation. Sass runs in one embedded process and Lightning
@@ -16,11 +18,15 @@ import { isModuleStylesheet, scanModuleStylesheets } from "./scan";
 const CONCURRENCY = Math.max(4, Math.min(32, availableParallelism()));
 
 // `styletyper [dir] [--watch] [--load-path <p>]… [--cwd <dir>]
-//           [--locals-convention <c>] [--silence-deprecations <a,b>]`
+//           [--locals-convention <c>] [--silence-deprecations <a,b>]
+//           [--prelude-file <p>] [--no-cache]`
 //
 // Defaults (run from a package dir): scans `<cwd>/src/**/*.module.{scss,css,sass}`,
 // anchors NodePackageImporter at `<cwd>`, and uses `<cwd>/src` as the base load
 // path. Cross-package `@use "@scope/pkg/…"` resolves via Node package resolution.
+//
+// A `styletyper.config.mjs` in `<cwd>` (optional — see config.ts) supplies defaults
+// for these same settings; any CLI flag given here overrides the config value.
 const { values, positionals } = parseArgs({
 	options: {
 		watch: { type: "boolean", short: "w", default: false },
@@ -28,43 +34,64 @@ const { values, positionals } = parseArgs({
 		cwd: { type: "string" },
 		"locals-convention": { type: "string" },
 		"silence-deprecations": { type: "string" },
+		"prelude-file": { type: "string" },
 		"no-cache": { type: "boolean", default: false },
 	},
 	allowPositionals: true,
 });
 
 const cwd = path.resolve(values.cwd ?? process.cwd());
-const srcDir = path.resolve(cwd, positionals[0] ?? "src");
-const extraLoadPaths = (values["load-path"] as string[]).map((p) =>
-	path.resolve(cwd, p),
-);
+// Optional config file (defaults); loaded once, here — never in the per-file loop.
+const config = await loadConfig(cwd);
 
-const convention = values["locals-convention"] as LocalsConvention | undefined;
-if (
-	convention &&
-	!["camelCase", "dashes", "camelCaseOnly", "dashesOnly"].includes(convention)
-) {
-	console.error(
-		`[styletyper] invalid --locals-convention "${convention}" (use camelCase | dashes | camelCaseOnly | dashesOnly)`,
+// Merge flags over config (pure; see resolveSettings). A bad locals-convention from
+// either source throws here — report it as a clean CLI error and exit.
+let settings: ReturnType<typeof resolveSettings>;
+try {
+	settings = resolveSettings(
+		cwd,
+		{
+			dir: positionals[0],
+			loadPaths: values["load-path"] as string[],
+			localsConvention: values["locals-convention"],
+			silenceDeprecations: values["silence-deprecations"],
+			preludeFile: values["prelude-file"],
+			noCache: values["no-cache"],
+		},
+		config,
 	);
+} catch (err) {
+	console.error((err as Error).message);
 	process.exit(1);
 }
 
+const srcDir = settings.srcDir;
+// A shared prelude is SCSS-syntax, so it's applied to `.scss` files only (see
+// generateOne). Read once here; the string is passed through so the cache
+// fingerprints its content and invalidates when it changes.
+const prelude = settings.preludeFile
+	? await readFile(settings.preludeFile, "utf8")
+	: undefined;
+
 const genOptions: GenerateOptions = {
 	packageDir: cwd,
-	loadPaths: [srcDir, ...extraLoadPaths],
-	localsConvention: convention,
-	silenceDeprecations: values["silence-deprecations"]
-		? values["silence-deprecations"].split(",").map((s) => s.trim())
-		: undefined,
+	loadPaths: settings.loadPaths,
+	localsConvention: settings.localsConvention,
+	silenceDeprecations: settings.silenceDeprecations,
 	// Persistent content cache: an unchanged re-run skips the compile. `--no-cache`
 	// forces a full recompile (e.g. to rule the cache out when debugging).
-	cache: values["no-cache"] ? undefined : await createCache(cwd),
+	cache: settings.cacheEnabled ? await createCache(cwd) : undefined,
 };
 
 async function generateOne(file: string): Promise<void> {
 	try {
-		await generateDts(file, genOptions);
+		// The prelude is SCSS-only (its concatenation is SCSS syntax); apply it to
+		// `.scss` files and compile `.css`/`.sass` without it.
+		const opts =
+			prelude && file.endsWith(".scss")
+				? { ...genOptions, prelude }
+				: genOptions;
+		await generateDts(file, opts);
 	} catch (err) {
 		console.error((err as Error).message);
 		process.exitCode = 1;

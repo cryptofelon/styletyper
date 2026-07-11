@@ -94,6 +94,10 @@ npx styletyper src            # one-shot: types for src/**/*.module.{scss,css,sa
 npx styletyper src --watch    # regenerate on save
 ```
 
+Need persistent options (load paths, a shared prelude)? Drop a one-off
+[`styletyper.config.mjs`](./packages/styletyper#config-file-optional). Most
+projects don't.
+
 ## Performance
 
 Native compilers (Dart Sass binary + Lightning CSS in Rust), a concurrent

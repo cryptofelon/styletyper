@@ -50,6 +50,7 @@ styletyper [dir]                         # default dir: src
   --cwd <dir>                            # package root (NodePackageImporter anchor)
   --locals-convention <c>                # camelCase (default) | dashes | camelCaseOnly | dashesOnly
   --silence-deprecations <a,b,…>         # Dart Sass deprecation ids to silence
+  --prelude-file <p>                     # .scss injected before every .scss compile (like Vite's additionalData)
   --no-cache                             # force a full recompile (ignore the on-disk cache)
 ```
 
@@ -64,10 +65,50 @@ styletyper styles --watch                         # a different directory
 styletyper src --load-path src/styles             # bare `@use "theme/…"`
 styletyper src --cwd packages/ui                  # per-package in a monorepo
 styletyper src --locals-convention camelCaseOnly  # only the camelCased keys
+styletyper src --prelude-file src/_prelude.scss   # inject shared vars/mixins into every .scss
 ```
 
 `--watch` uses `fs.watch(recursive)` — macOS and Windows always, Linux on kernel
 ≥ 5.14. One-shot runs are unaffected.
+
+## Config file (optional)
+
+**Do you need this?** Probably not. If you pass no flags, or you're on Vite (the
+plugin takes options directly), skip it. It exists so a CLI/API project can put
+its load paths, a shared prelude, etc. in one place instead of retyping flags on
+every run.
+
+There's exactly one convention — a **`styletyper.config.mjs`** in the working
+directory that `export default`s an object. `.mjs` is loaded by Node as ESM on
+any project (CommonJS or ESM), so it works everywhere on Node ≥ 20:
+
+```js
+// styletyper.config.mjs
+import { defineConfig } from "styletyper";
+
+export default defineConfig({
+  src: "src",                          // dir to scan (default "src")
+  loadPaths: ["src/styles"],           // extra @use load paths
+  preludeFile: "src/styles/_prelude.scss", // injected before each .scss compile
+  localsConvention: "camelCaseOnly",
+  silenceDeprecations: ["import"],
+  // cache: false,                     // opt out of the on-disk cache
+});
+```
+
+`defineConfig` is an identity helper purely for editor autocomplete — a plain
+object works too. **Any CLI flag overrides the config value**, so the config is
+your default and flags are one-off overrides:
+
+```sh
+styletyper                     # uses styletyper.config.mjs
+styletyper packages/ui/src     # positional dir overrides config.src
+styletyper --no-cache          # overrides config.cache for this run
+```
+
+The `preludeFile` is SCSS-syntax, so it's applied to `.scss` files only; `.css`
+and `.sass` in the same project compile without it. Programmatic callers can load
+the same file with `loadConfig(cwd)` and merge it with `resolveSettings`.
 
 ## Programmatic API
 
@@ -88,6 +129,8 @@ for (const file of await scanModuleStylesheets("src")) {
 - `isModuleStylesheet(name)` / `MODULE_SUFFIXES` — the accepted-suffix predicate.
 - `findWorkspaceRoot` / `nearestPackageDir` / `disposeCompiler` — the resolution
   helpers and embedded-Sass teardown that `vite-plugin-styletyper` builds on.
+- `loadConfig(cwd)` / `resolveSettings(cwd, flags, config)` / `defineConfig` — the
+  optional [config file](#config-file-optional) loader and flag-merge used by the CLI.
 
 `opts` (`GenerateOptions`): `packageDir`, `loadPaths`, `localsConvention`,
 `silenceDeprecations`, and `prelude` (`.scss`-only injected SCSS).
