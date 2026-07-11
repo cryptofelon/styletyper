@@ -1,0 +1,14 @@
+{
+	"name": "example-nextjs-app",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"gen": "styletyper",
+		"gen:watch": "styletyper --watch",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"styletyper": "workspace:*",
+		"typescript": "^5.9.3"
+	}
+}

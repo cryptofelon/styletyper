@@ -103,6 +103,10 @@ npx styletyper src            # one-shot: types for src/**/*.module.{scss,css,sa
 npx styletyper src --watch    # regenerate on save
 ```
 
+Need persistent options (load paths, a shared prelude)? Drop a one-off
+[`styletyper.config.mjs`](./packages/styletyper#config-file-optional). Most
+projects don't.
+
 ## Performance
 
 Native compilers (Dart Sass binary + Lightning CSS in Rust), a concurrent
@@ -141,6 +145,7 @@ every category (SCSS and CSS, cold and warm).
 ## Examples
 
 - [`examples/vite-app`](./examples/vite-app) — Vite + vanilla TS, one-line plugin setup.
+- [`examples/nextjs-app`](./examples/nextjs-app) — Next.js via the CLI, with a `styletyper.config.mjs` and a shared SCSS prelude.
 - [`examples/cli-only`](./examples/cli-only) — the no-Vite path, CLI scripts only.
 
 ## Learn more
