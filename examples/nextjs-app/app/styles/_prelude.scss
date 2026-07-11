@@ -1,5 +1,0 @@
-// Injected before every .scss compile (styletyper.config.mjs → preludeFile).
-// Whatever you declare here — variables, mixins — is available in every
-// *.module.scss with no `@use`, exactly like Vite's `additionalData`.
-$brand: #0070f3;
-$radius: 8px;

@@ -1,9 +1,10 @@
-// Uses $brand and $radius from the prelude — note there is NO `@use` here; the
-// prelude is injected by styletyper.config.mjs.
+@use "./styles/vars" as *;
+
 .button {
 	border: none;
 	border-radius: $radius;
 	padding: 8px 16px;
+	font: inherit;
 	background: #eaeaea;
 	cursor: pointer;
 
