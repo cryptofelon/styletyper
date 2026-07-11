@@ -107,6 +107,29 @@ Need persistent options (load paths, a shared prelude)? Drop a one-off
 [`styletyper.config.mjs`](./packages/styletyper#config-file-optional). Most
 projects don't.
 
+## Generated files
+
+The `.d.ts` / `.d.ts.map` sit next to each stylesheet and are **compile-time only
+— never bundled** into your app. The tidy default is to **gitignore them and
+regenerate on build** rather than commit them: generation is fast and cached, so
+there's no reason to carry generated files in your repo or history.
+
+```gitignore
+# styletyper output
+*.module.*.d.ts
+*.module.*.d.ts.map
+```
+
+On **Vite**, the plugin already regenerates on `dev` and `build` — gitignoring is
+all you need. Without Vite, add a one-shot step before your build:
+
+```jsonc
+{ "scripts": { "prebuild": "styletyper src", "build": "tsc" } }
+```
+
+(The examples in this repo commit the generated files anyway, only so they're
+browsable on GitHub.)
+
 ## Performance
 
 Native compilers (Dart Sass binary + Lightning CSS in Rust), a concurrent

@@ -42,7 +42,10 @@ a watcher alongside `next dev` so saving a stylesheet refreshes its types:
 (Use [`concurrently`](https://www.npmjs.com/package/concurrently) or
 `npm-run-all` instead of `&` if you want clean cross-platform process handling.)
 With `styletyper.config.mjs` present, every `styletyper` invocation above needs no
-flags. Commit the generated `.d.ts` / `.d.ts.map` or gitignore them — your call.
+flags. **Gitignore** the generated `.d.ts` / `.d.ts.map` (`*.module.*.d.ts` +
+`*.module.*.d.ts.map`) — the `prebuild`/`predev` steps regenerate them, so
+there's no need to commit them. (This example commits them only so they're
+browsable on GitHub.)
 
 ## Run this example
 

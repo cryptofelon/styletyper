@@ -169,7 +169,10 @@ never walks above the workspace root.
 ## Notes
 
 - `.d.ts` / `.d.ts.map` are compile-time only — never bundled. They're written
-  next to the stylesheet; commit or gitignore them as you like.
+  next to the stylesheet; the tidy default is to **gitignore them and regenerate
+  on build** (`"prebuild": "styletyper src"`, near-instant thanks to the cache)
+  rather than commit generated files. Ignore with `*.module.*.d.ts` +
+  `*.module.*.d.ts.map`.
 - Output is deterministic (keys sorted), so reruns don't churn the files.
 - When bumping `sass-embedded`: `silenceDeprecations` is cast to sass's literal
   union once in `src/extract.ts`; unknown ids fail at runtime, not compile time.
