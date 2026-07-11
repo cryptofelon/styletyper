@@ -25,16 +25,19 @@ is detected per file, there's **nothing to configure**, and it's the **fastest
 CSS-Modules type generator measured** — faster than every alternative in every
 category ([benchmarks](#performance)).
 
-## Three ways to use it
+## Ways to use it
 
 - **Vite plugin** — [`vite-plugin-styletyper`](./packages/vite-plugin-styletyper).
-  Zero config; regenerates types on save and on build. Most people want this.
-- **CLI** — the `styletyper` command (one-shot or `--watch`), for any project:
-  Next.js, webpack, esbuild, plain `tsc`.
+  Zero config; regenerates types on save and on build. Most Vite users want this.
+- **Next.js plugin** — [`next-plugin-styletyper`](./packages/next-plugin-styletyper).
+  One line in `next.config`; generates on `next build` and live in `next dev`,
+  in-process (works with webpack and Turbopack).
+- **CLI** — the `styletyper` command (one-shot or `--watch`), for any other
+  project: webpack, esbuild, plain `tsc`.
 - **Programmatic API** — call the generator from your own scripts.
 
 The CLI and API are the [`styletyper`](./packages/styletyper) package; the Vite
-plugin wraps it.
+and Next plugins wrap it.
 
 ## Quick start (Vite)
 
@@ -52,6 +55,23 @@ export default defineConfig({ plugins: [styletyper()] });
 
 Run `vite`. That's the whole setup — no options, no codegen step. Types appear
 next to each stylesheet and stay in sync on save.
+
+## Quick start (Next.js)
+
+```sh
+npm i -D next-plugin-styletyper
+```
+
+```js
+// next.config.mjs
+import withStyletyper from "next-plugin-styletyper";
+
+export default withStyletyper({ /* your Next config */ });
+```
+
+Run `next dev` or `next build`. It generates in-process (no CLI, no extra
+process), and defaults to the `asIs` key convention so the types match Next's CSS
+Modules exactly. See [`examples/nextjs-app`](./examples/nextjs-app).
 
 <!--
   The demos below are self-contained animated SVGs. Swap them for real screen
@@ -163,12 +183,13 @@ every category (SCSS and CSS, cold and warm).
 |---|---|
 | [`styletyper`](./packages/styletyper) | The engine: programmatic API + the `styletyper` CLI. |
 | [`vite-plugin-styletyper`](./packages/vite-plugin-styletyper) | The Vite plugin — a thin wrapper over the engine. The front door for Vite apps. |
+| [`next-plugin-styletyper`](./packages/next-plugin-styletyper) | The Next.js plugin — one line in `next.config`, in-process generation (webpack + Turbopack). |
 | [`typescript-plugin-styletyper`](./packages/typescript-plugin-styletyper) | Retired (private, unpublished): tsserver follows the maps natively, so its remapping was unnecessary. |
 
 ## Examples
 
 - [`examples/vite-app`](./examples/vite-app) — Vite + vanilla TS, one-line plugin setup.
-- [`examples/nextjs-app`](./examples/nextjs-app) — Next.js via the CLI, with a `styletyper.config.mjs` and a shared SCSS prelude.
+- [`examples/nextjs-app`](./examples/nextjs-app) — Next.js App Router with the one-line `next-plugin-styletyper`.
 - [`examples/cli-only`](./examples/cli-only) — the no-Vite path, CLI scripts only.
 
 ## Learn more

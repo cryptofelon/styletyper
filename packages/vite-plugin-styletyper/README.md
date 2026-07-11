@@ -69,9 +69,11 @@ derived config).
 
 ## Not using Vite?
 
-The [`styletyper`](https://www.npmjs.com/package/styletyper) package has a CLI
-(`styletyper src --watch`) and a programmatic API for any TypeScript project —
-Next.js, webpack, esbuild, plain `tsc`.
+- **Next.js** → [`next-plugin-styletyper`](https://www.npmjs.com/package/next-plugin-styletyper)
+  — the same one-liner, in `next.config`.
+- **Anything else** (webpack, esbuild, plain `tsc`) → the
+  [`styletyper`](https://www.npmjs.com/package/styletyper) engine's CLI
+  (`styletyper src --watch`) and programmatic API.
 
 ## License
 

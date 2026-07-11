@@ -36,7 +36,8 @@ contract, pinned by
 |---|---|
 | **Stylesheets** | `*.module.scss`, `*.module.css` (incl. native nesting), `*.module.sass` (indented). Syntax is detected per file; mix them freely. No Less. |
 | **Vite** | 5, 6, 7, or 8 (peer of `vite-plugin-styletyper`). Any framework — React, Vue, Svelte, Solid, vanilla. |
-| **No Vite** | The `styletyper` CLI works in any TypeScript project — Next.js, webpack, esbuild, Rollup, plain `tsc`. |
+| **Next.js** | ≥ 14 via `next-plugin-styletyper` — one line in `next.config`, in-process on `next dev`/`next build`, webpack + Turbopack. |
+| **Anything else** | The `styletyper` CLI / programmatic API works in any TypeScript project — webpack, esbuild, Rollup, plain `tsc`. |
 | **TypeScript** | Any modern version; generated `.d.ts` resolve with zero config, and Go to Definition uses built-in declaration-map support. |
 | **Node** | ≥ 20. CI smoke-tests the tarball on Node 20 and runs the full toolchain on 22/24. |
 | **OS** | macOS, Linux, Windows — `sass-embedded` and `lightningcss` ship prebuilt binaries for all three. `--watch` on Linux needs kernel ≥ 5.14; one-shot runs don't. |

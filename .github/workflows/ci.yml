@@ -51,11 +51,13 @@ jobs:
         run: |
           pnpm exec publint packages/styletyper
           pnpm exec publint packages/vite-plugin-styletyper
+          pnpm exec publint packages/next-plugin-styletyper
 
       - name: Are the types wrong?
         run: |
           pnpm exec attw --pack packages/styletyper --profile esm-only
           pnpm exec attw --pack packages/vite-plugin-styletyper --profile esm-only
+          pnpm exec attw --pack packages/next-plugin-styletyper --profile esm-only
 
       - name: Pack tarballs for the node20 smoke job
         if: matrix.node == 22

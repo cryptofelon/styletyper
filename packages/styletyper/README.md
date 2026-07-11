@@ -151,10 +151,10 @@ Non-identifier keys become quoted object members; reserved words (e.g. a
 `.switch` class) stay on the default export but aren't emitted as named exports.
 
 **Match your bundler.** The default `camelCase` matches Vite. **Next.js** uses
-css-loader's `asIs` (original names only, no camelCasing) — set
-`localsConvention: "asIs"` for Next so the emitted keys are exactly what Next
-exports at runtime (otherwise the camelCase aliases typecheck but are `undefined`
-in Next). See [`examples/nextjs-app`](../../examples/nextjs-app).
+css-loader's `asIs` (original names only, no camelCasing), so set
+`localsConvention: "asIs"` there — otherwise the camelCase aliases typecheck but
+are `undefined` in Next. (The [`next-plugin-styletyper`](https://www.npmjs.com/package/next-plugin-styletyper)
+plugin defaults to `asIs` for you; see [`examples/nextjs-app`](../../examples/nextjs-app).)
 
 ## Nested / BEM selectors
 

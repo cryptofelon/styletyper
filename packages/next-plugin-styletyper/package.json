@@ -1,0 +1,68 @@
+{
+	"name": "next-plugin-styletyper",
+	"version": "0.0.0",
+	"description": "Next.js plugin that writes a per-class TypeScript declaration (.d.ts + .d.ts.map) next to every *.module.{scss,css,sass} on save (next dev) and build (next build). Runs in-process via the styletyper engine; works with webpack and Turbopack.",
+	"type": "module",
+	"license": "MIT",
+	"author": "cryptofelon",
+	"homepage": "https://github.com/cryptofelon/styletyper/tree/main/packages/next-plugin-styletyper#readme",
+	"bugs": {
+		"url": "https://github.com/cryptofelon/styletyper/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/cryptofelon/styletyper.git",
+		"directory": "packages/next-plugin-styletyper"
+	},
+	"keywords": [
+		"next",
+		"nextjs",
+		"next-plugin",
+		"scss",
+		"sass",
+		"css-modules",
+		"typescript",
+		"dts",
+		"styletyper"
+	],
+	"engines": {
+		"node": ">=20"
+	},
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"dist"
+	],
+	"publishConfig": {
+		"access": "public",
+		"provenance": true
+	},
+	"scripts": {
+		"build": "tsdown",
+		"prepack": "tsdown",
+		"prepare": "tsdown",
+		"dev": "tsdown --watch",
+		"clean": "rm -rf dist .tsbuildinfo",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"styletyper": "workspace:*"
+	},
+	"peerDependencies": {
+		"next": ">=14"
+	},
+	"devDependencies": {
+		"@types/node": "^24.12.4",
+		"next": "^15.5.4",
+		"tsdown": "^0.22.1",
+		"typescript": "^5.9.3",
+		"vitest": "^4.1.8"
+	}
+}
