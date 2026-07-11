@@ -27,12 +27,12 @@ export interface ExtractResult {
 
 /**
  * The load-bearing pipeline:
- *   1. `sass-embedded` compiles the stylesheet → CSS (native Dart Sass binary)
- *      via a shared async compiler (see compiler.ts). `compileAsync` picks the
- *      syntax from the extension — `.scss`, `.sass` (indented), or `.css`
- *      (plain CSS passes through 1:1). `packageSpecifierImporter` resolves bare
+ *   1. Get the CSS. `.scss` / `.sass` are compiled by `sass-embedded` (native
+ *      Dart Sass) via a shared async compiler (see compiler.ts); syntax is picked
+ *      from the extension. `packageSpecifierImporter` resolves bare
  *      `@use "@scope/pkg/…"`; `NodePackageImporter` resolves `pkg:` URLs;
- *      `loadPaths` resolves bare relative ones (`@use "theme/…"`).
+ *      `loadPaths` resolves bare relative ones. Plain `.css` skips Sass entirely
+ *      (see the CSS-direct branch) and goes straight to step 2.
  *   2. Lightning CSS extracts the CSS-modules locals (Rust). The `exports` keys
  *      ARE the class names — no regex parsing of selectors.
  *
@@ -52,56 +52,68 @@ export async function extractClasses(
 			`[styletyper] \`prelude\` is only supported for .scss files (SCSS syntax); got ${path.basename(scssPath)}`,
 		);
 	}
-	const packageDir = opts.packageDir ?? process.cwd();
-	// Loaded lazily (this function only runs on a cache miss) so a fully cache-hit
-	// run never pays to load the native sass-embedded / Lightning CSS bindings.
-	const { NodePackageImporter } = await import("sass-embedded");
-	// Order: our exports-aware package-specifier importer first (handles bare
-	// `@use "@scope/pkg/…"`), then NodePackageImporter for `pkg:` URLs.
-	const importers = [
-		packageSpecifierImporter(packageDir),
-		new NodePackageImporter(packageDir),
-	];
-	const loadPaths = opts.loadPaths ?? [];
-	// sass-embedded types `silenceDeprecations` as a union of known deprecation-id
-	// literals (a snapshot that shifts across sass releases); the public API
-	// accepts a plain string[], so cast at this one boundary. An unknown id fails
-	// at runtime with a clear sass error instead of at compile time.
-	const silenceDeprecations = opts.silenceDeprecations as never;
-
 	let css: string;
 	let map: SassSourceMap | undefined;
 	let loadedFiles: string[];
-	try {
-		const compiler = await getCompiler();
-		// `sourceMap: true` gives the CSS→SCSS map used to pin nested/BEM classes.
-		// For `prelude` we don't keep the map (the compiled string is prelude+source,
-		// so its source coordinates would be offset) — flat classes still resolve by
-		// searching the raw `source`.
-		const result = opts.prelude
-			? await compiler.compileStringAsync(opts.prelude + source, {
-					url: pathToFileURL(scssPath),
-					importers,
-					loadPaths,
-					silenceDeprecations,
-				})
-			: await compiler.compileAsync(scssPath, {
-					importers,
-					loadPaths,
-					silenceDeprecations,
-					sourceMap: true,
-				});
-		css = result.css;
-		map =
-			"sourceMap" in result ? (result.sourceMap as SassSourceMap) : undefined;
-		loadedFiles = result.loadedUrls
-			.filter((u) => u.protocol === "file:")
-			.map((u) => fileURLToPath(u));
-	} catch (err) {
-		throw new Error(
-			`[styletyper] SCSS compile failed for ${scssPath}: ${(err as Error).message}`,
-			{ cause: err },
-		);
+
+	if (scssPath.endsWith(".css")) {
+		// CSS-direct fast path: plain CSS needs no Sass compile. Every class name is
+		// literal in the source — CSS nesting's `&` is a real parent selector, not
+		// Sass-style name concatenation (`&__title`) — so the declaration map locates
+		// every class by searching the source and never needs a CSS→source map. This
+		// skips loading sass-embedded and spawning Dart Sass entirely for `.module.css`,
+		// which is what makes it faster than routing plain CSS through the compiler.
+		css = source;
+		map = undefined;
+		loadedFiles = [path.resolve(scssPath)];
+	} else {
+		const packageDir = opts.packageDir ?? process.cwd();
+		// Loaded lazily (this branch only runs on a cache miss) so a fully cache-hit
+		// run never pays to load the native sass-embedded binding.
+		const { NodePackageImporter } = await import("sass-embedded");
+		// Order: our exports-aware package-specifier importer first (handles bare
+		// `@use "@scope/pkg/…"`), then NodePackageImporter for `pkg:` URLs.
+		const importers = [
+			packageSpecifierImporter(packageDir),
+			new NodePackageImporter(packageDir),
+		];
+		const loadPaths = opts.loadPaths ?? [];
+		// sass-embedded types `silenceDeprecations` as a union of known deprecation-id
+		// literals (a snapshot that shifts across sass releases); the public API
+		// accepts a plain string[], so cast at this one boundary. An unknown id fails
+		// at runtime with a clear sass error instead of at compile time.
+		const silenceDeprecations = opts.silenceDeprecations as never;
+		try {
+			const compiler = await getCompiler();
+			// `sourceMap: true` gives the CSS→SCSS map used to pin nested/BEM classes.
+			// For `prelude` we don't keep the map (the compiled string is prelude+source,
+			// so its source coordinates would be offset) — flat classes still resolve by
+			// searching the raw `source`.
+			const result = opts.prelude
+				? await compiler.compileStringAsync(opts.prelude + source, {
+						url: pathToFileURL(scssPath),
+						importers,
+						loadPaths,
+						silenceDeprecations,
+					})
+				: await compiler.compileAsync(scssPath, {
+						importers,
+						loadPaths,
+						silenceDeprecations,
+						sourceMap: true,
+					});
+			css = result.css;
+			map =
+				"sourceMap" in result ? (result.sourceMap as SassSourceMap) : undefined;
+			loadedFiles = result.loadedUrls
+				.filter((u) => u.protocol === "file:")
+				.map((u) => fileURLToPath(u));
+		} catch (err) {
+			throw new Error(
+				`[styletyper] SCSS compile failed for ${scssPath}: ${(err as Error).message}`,
+				{ cause: err },
+			);
+		}
 	}
 
 	let classNames: string[];

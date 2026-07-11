@@ -46,10 +46,10 @@
 
 | Set | styletyper | happy-css-modules | typed-css-modules | css-modules-kit codegen |
 |---|---|---|---|---|
-| 200 files × 20 classes | 423 ms (380 ms–520 ms) | 1211 ms (1121 ms–1552 ms) | 323 ms (318 ms–335 ms) | 358 ms (353 ms–371 ms) |
+| 200 files × 20 classes | 148 ms (143 ms–347 ms) | 1455 ms (1396 ms–1561 ms) | 368 ms (347 ms–453 ms) | 394 ms (378 ms–408 ms) |
 
 ## Plain CSS — warm rerun
 
 | Set | styletyper | happy-css-modules | typed-css-modules | css-modules-kit codegen |
 |---|---|---|---|---|
-| 200 files × 20 classes | 63 ms (61 ms–77 ms) | 141 ms (135 ms–193 ms) | 321 ms (316 ms–395 ms) | 363 ms (351 ms–455 ms) |
+| 200 files × 20 classes | 65 ms (61 ms–95 ms) | 232 ms (181 ms–321 ms) | 412 ms (396 ms–490 ms) | 460 ms (413 ms–519 ms) |

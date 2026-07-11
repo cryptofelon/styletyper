@@ -194,19 +194,30 @@ const MAX_CV = 0.12;
 const cells = [];
 
 for (const s of SCENARIOS) {
-	const dir = generateFixture(s);
+	const cellPath = (toolName, mode) =>
+		path.join(
+			RESULTS,
+			`${s.id}--${toolName.replaceAll(" ", "_")}--${mode}.json`,
+		);
+	// If every cell in this scenario is already committed, skip regenerating its
+	// fixture. Writing thousands of files (a 2000-file fixture) spikes I/O load,
+	// which pollutes the OTHER cells we still need to measure this run.
+	const needed = s.modes.flatMap((mode) =>
+		s.tools.filter((t) => TOOLS[t][s.syntax]).map((t) => cellPath(t, mode)),
+	);
+	const fullyCached = needed.every((p) => existsSync(p));
+	const dir = fullyCached ? null : generateFixture(s);
 	console.log(
-		`\n=== ${s.id} (${s.files} files × ${s.classes} classes, ${s.syntax}) ===`,
+		`\n=== ${s.id} (${s.files} files × ${s.classes} classes, ${s.syntax})${
+			fullyCached ? " — resume, fixture skipped" : ""
+		} ===`,
 	);
 	for (const mode of s.modes) {
 		for (const toolName of s.tools) {
 			const tool = TOOLS[toolName];
 			const cmd = tool[s.syntax];
 			if (!cmd) continue;
-			const jsonPath = path.join(
-				RESULTS,
-				`${s.id}--${toolName.replaceAll(" ", "_")}--${mode}.json`,
-			);
+			const jsonPath = cellPath(toolName, mode);
 			const record = (r, load, reran) =>
 				cells.push({
 					scenario: s.id,
