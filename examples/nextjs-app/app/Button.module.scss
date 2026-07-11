@@ -1,0 +1,14 @@
+// Uses $brand and $radius from the prelude — note there is NO `@use` here; the
+// prelude is injected by styletyper.config.mjs.
+.button {
+	border: none;
+	border-radius: $radius;
+	padding: 8px 16px;
+	background: #eaeaea;
+	cursor: pointer;
+
+	&--primary {
+		background: $brand;
+		color: white;
+	}
+}

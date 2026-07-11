@@ -136,6 +136,7 @@ every category (SCSS and CSS, cold and warm).
 ## Examples
 
 - [`examples/vite-app`](./examples/vite-app) — Vite + vanilla TS, one-line plugin setup.
+- [`examples/nextjs-app`](./examples/nextjs-app) — Next.js via the CLI, with a `styletyper.config.mjs` and a shared SCSS prelude.
 - [`examples/cli-only`](./examples/cli-only) — the no-Vite path, CLI scripts only.
 
 ## Learn more
