@@ -2,6 +2,6 @@
 
 | Tool | Median | All saves (ms) |
 |---|---|---|
-| styletyper | 71 ms | 71, 70, 73, 67, 71, 78, 73 |
-| happy-css-modules | 23 ms | 24, 23, 32, 22, 18, 18, 25 |
-| typed-scss-modules | 117 ms | 117, 34, 138, 132, 90, 125, 59 |
+| styletyper | 72 ms | 72, 74, 72, 69, 69, 72, 76 |
+| happy-css-modules | 15 ms | 15, 15, 10, 9, 11, 15, 15 |
+| typed-scss-modules | 100 ms | 91, 126, 71, 100, 104, 121, 82 |

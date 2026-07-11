@@ -4,7 +4,7 @@
 - Node: v24.4.1, hyperfine: 1.20.0
 - Methodology: hyperfine, 1 warmup + ≥5 measured runs per cell (7 for most), medians with (min–max)
 - Measured on a busy developer workstation (editor, browser, containers running) — cells are accepted by dispersion (σ/median ≤ 0.12), re-run once otherwise; per-cell σ + 1-min load recorded in results/cells.json
-- Worst accepted σ/median this run: 39.5%
+- Worst accepted σ/median this run: 11.9%
 
 ## Tool versions
 
@@ -18,38 +18,38 @@
 
 | Scale | styletyper | happy-css-modules | typed-scss-modules |
 |---|---|---|---|
-| 10 files × 20 classes | 199 ms (191 ms–229 ms) | 334 ms (330 ms–339 ms) | 453 ms (444 ms–457 ms) |
-| 50 files × 20 classes | 227 ms (222 ms–238 ms) | 539 ms (528 ms–633 ms) | 640 ms (632 ms–645 ms) |
-| 200 files × 20 classes | 366 ms (333 ms–466 ms) | 1246 ms (1236 ms–1312 ms) | 1258 ms (1189 ms–1306 ms) |
-| 1000 files × 20 classes | 882 ms (875 ms–898 ms) | 5358 ms (5353 ms–5449 ms) | 3698 ms (3677 ms–3821 ms) |
-| 2000 files × 20 classes | 1860 ms (1579 ms–1926 ms) | 19001 ms (15964 ms–21183 ms) | 8278 ms (8186 ms–8596 ms) |
+| 10 files × 20 classes | 214 ms (209 ms–221 ms) | 384 ms (372 ms–473 ms) | 471 ms (465 ms–476 ms) |
+| 50 files × 20 classes | 245 ms (240 ms–272 ms) | 686 ms (673 ms–726 ms) | 658 ms (645 ms–665 ms) |
+| 200 files × 20 classes | 358 ms (354 ms–367 ms) | 1767 ms (1719 ms–1896 ms) | 1234 ms (1207 ms–1273 ms) |
+| 1000 files × 20 classes | 923 ms (901 ms–1081 ms) | 8422 ms (8246 ms–8655 ms) | 4050 ms (4002 ms–4372 ms) |
+| 2000 files × 20 classes | 2306 ms (2139 ms–2843 ms) | 20672 ms (20000 ms–22598 ms) | 8272 ms (7974 ms–8940 ms) |
 
 ## SCSS — warm rerun (outputs present, nothing changed)
 
 | Scale | styletyper | happy-css-modules | typed-scss-modules |
 |---|---|---|---|
-| 10 files × 20 classes | 54 ms (50 ms–77 ms) | 116 ms (113 ms–123 ms) | 456 ms (450 ms–466 ms) |
-| 50 files × 20 classes | 56 ms (54 ms–72 ms) | 123 ms (119 ms–143 ms) | 633 ms (618 ms–654 ms) |
-| 200 files × 20 classes | 62 ms (60 ms–82 ms) | 148 ms (138 ms–191 ms) | 1182 ms (1161 ms–1241 ms) |
-| 1000 files × 20 classes | 88 ms (84 ms–95 ms) | 231 ms (224 ms–271 ms) | 3724 ms (3649 ms–3996 ms) |
-| 2000 files × 20 classes | 136 ms (132 ms–188 ms) | 500 ms (443 ms–516 ms) | 7642 ms (6616 ms–8657 ms) |
+| 10 files × 20 classes | 55 ms (52 ms–62 ms) | 124 ms (119 ms–131 ms) | 461 ms (454 ms–497 ms) |
+| 50 files × 20 classes | 56 ms (54 ms–62 ms) | 133 ms (127 ms–143 ms) | 647 ms (644 ms–658 ms) |
+| 200 files × 20 classes | 63 ms (60 ms–73 ms) | 147 ms (142 ms–153 ms) | 1233 ms (1209 ms–1275 ms) |
+| 1000 files × 20 classes | 94 ms (91 ms–100 ms) | 320 ms (296 ms–344 ms) | 4215 ms (4167 ms–4841 ms) |
+| 2000 files × 20 classes | 133 ms (129 ms–142 ms) | 457 ms (435 ms–523 ms) | 8506 ms (8145 ms–8665 ms) |
 
 ## SCSS — class density, cold (200 files)
 
 | Density | styletyper | happy-css-modules | typed-scss-modules |
 |---|---|---|---|
-| 200 files × 5 classes | 389 ms (371 ms–399 ms) | 1485 ms (1431 ms–1558 ms) | 927 ms (906 ms–1003 ms) |
-| 200 files × 20 classes | 366 ms (333 ms–466 ms) | 1246 ms (1236 ms–1312 ms) | 1258 ms (1189 ms–1306 ms) |
-| 200 files × 50 classes | 495 ms (471 ms–559 ms) | 6641 ms (3513 ms–11207 ms) | 2216 ms (2069 ms–2369 ms) |
+| 200 files × 5 classes | 418 ms (383 ms–498 ms) | 2038 ms (1918 ms–2312 ms) | 1028 ms (892 ms–1134 ms) |
+| 200 files × 20 classes | 358 ms (354 ms–367 ms) | 1767 ms (1719 ms–1896 ms) | 1234 ms (1207 ms–1273 ms) |
+| 200 files × 50 classes | 473 ms (462 ms–500 ms) | 3589 ms (3458 ms–3652 ms) | 2269 ms (2174 ms–2367 ms) |
 
 ## Plain CSS — cold
 
 | Set | styletyper | happy-css-modules | typed-css-modules | css-modules-kit codegen |
 |---|---|---|---|---|
-| 200 files × 20 classes | 148 ms (143 ms–347 ms) | 1455 ms (1396 ms–1561 ms) | 368 ms (347 ms–453 ms) | 394 ms (378 ms–408 ms) |
+| 200 files × 20 classes | 158 ms (154 ms–166 ms) | 1537 ms (1523 ms–1693 ms) | 357 ms (354 ms–391 ms) | 389 ms (383 ms–401 ms) |
 
 ## Plain CSS — warm rerun
 
 | Set | styletyper | happy-css-modules | typed-css-modules | css-modules-kit codegen |
 |---|---|---|---|---|
-| 200 files × 20 classes | 65 ms (61 ms–95 ms) | 232 ms (181 ms–321 ms) | 412 ms (396 ms–490 ms) | 460 ms (413 ms–519 ms) |
+| 200 files × 20 classes | 63 ms (61 ms–106 ms) | 171 ms (160 ms–189 ms) | 345 ms (340 ms–370 ms) | 374 ms (372 ms–388 ms) |

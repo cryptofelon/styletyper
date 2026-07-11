@@ -105,15 +105,15 @@ tables and methodology in [`bench/README.md`](./bench/README.md).
 
 | Files | styletyper | happy-css-modules | typed-scss-modules |
 |---|---|---|---|
-| 200 | **366 ms** | 1,246 ms | 1,258 ms |
-| 1,000 | **882 ms** | 5,358 ms | 3,698 ms |
-| 2,000 | **1,860 ms** | 19,001 ms | 8,278 ms |
+| 200 | **358 ms** | 1,767 ms | 1,234 ms |
+| 1,000 | **923 ms** | 8,422 ms | 4,050 ms |
+| 2,000 | **2,306 ms** | 20,672 ms | 8,272 ms |
 
-**Unchanged re-run** (the cache skips the compile) — 1,000 files: **88 ms** vs
-happy-css-modules 231 ms vs typed-scss-modules 3,724 ms.
+**Unchanged re-run** (the cache skips the compile) — 1,000 files: **94 ms** vs
+happy-css-modules 320 ms vs typed-scss-modules 4,215 ms.
 
-**Plain CSS** (200 files) — cold **148 ms** vs typed-css-modules 368 ms vs
-css-modules-kit 394 ms; warm **65 ms** vs 412 ms vs 460 ms.
+**Plain CSS** (200 files) — cold **158 ms** vs typed-css-modules 357 ms vs
+css-modules-kit 389 ms; warm **63 ms** vs 345 ms vs 374 ms.
 
 Benchmarked against [typed-scss-modules](https://github.com/skovy/typed-scss-modules),
 [happy-css-modules](https://github.com/mizdra/happy-css-modules),
