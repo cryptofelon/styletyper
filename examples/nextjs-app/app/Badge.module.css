@@ -1,9 +1,11 @@
-/* A plain CSS module living next to the SCSS one — mix freely. It's compiled
-   WITHOUT the prelude (preludeFile is SCSS-syntax, so .css/.sass skip it). */
+/* A plain CSS module beside the SCSS one — mix freely. Next compiles it with no
+   extra tooling, and styletyper types it the same way it types the .scss. */
 .badge {
 	display: inline-block;
-	padding: 2px 8px;
+	padding: 2px 10px;
 	border-radius: 999px;
 	background: #fafafa;
+	border: 1px solid #eaeaea;
 	font-size: 12px;
+	font-family: ui-monospace, monospace;
 }

@@ -5,5 +5,5 @@
 	"access": "public",
 	"baseBranch": "main",
 	"updateInternalDependencies": "patch",
-	"ignore": ["example-vite-app", "example-cli-only"]
+	"ignore": ["example-vite-app", "example-cli-only", "example-nextjs-app"]
 }

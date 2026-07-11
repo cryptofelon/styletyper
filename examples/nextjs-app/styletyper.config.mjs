@@ -1,12 +1,14 @@
 import { defineConfig } from "styletyper";
 
-// The reason a Next.js (or any CLI) project reaches for a config file: put the
-// scan dir and a shared prelude here ONCE, instead of repeating flags in every
-// package.json script. Any CLI flag still overrides these.
-//
-// `defineConfig` is just an identity helper for editor autocomplete — a plain
-// object works too.
+// Optional — this is what lets every `styletyper` script here run with no flags.
+// `defineConfig` is just an identity helper for editor autocomplete.
 export default defineConfig({
-	src: "app", // the Next.js App Router lives in app/
-	preludeFile: "app/styles/_prelude.scss", // $brand etc. in every .scss, no @use
+	src: "app", // the App Router lives in app/, not src/
+	// Next's CSS Modules use css-loader's `asIs` convention — original class names
+	// only, no camelCasing. Matching it here means the generated keys are EXACTLY
+	// what Next exports at runtime: `styles["button--primary"]` is typed and real,
+	// with no camelCase alias that would typecheck but be undefined in Next.
+	localsConvention: "asIs",
+	// Also settable: loadPaths, preludeFile (Vite's `additionalData` equivalent),
+	// silenceDeprecations. This example shares SCSS via a relative `@use`.
 });

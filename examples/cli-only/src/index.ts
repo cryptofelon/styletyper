@@ -1,7 +1,7 @@
 // Typed by the committed Card.module.scss.d.ts, generated with `pnpm gen`
-// (the `styletyper` CLI — no Vite anywhere in this example). With the
-// typescript-plugin-styletyper editor plugin, F12 on `styles.card__title`
-// jumps to the `&__title` line inside the .scss.
+// (the `styletyper` CLI — no Vite anywhere in this example). F12 on
+// `styles.card__title` jumps to the `&__title` line inside the .scss — tsserver
+// follows the generated .d.ts.map natively, with no editor plugin.
 import styles from "./Card.module.scss";
 
 export function cardClassNames(featured: boolean, compact: boolean): string {

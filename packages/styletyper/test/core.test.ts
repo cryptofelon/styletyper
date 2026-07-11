@@ -66,6 +66,18 @@ describe("emitDts (pure)", () => {
 });
 
 describe("emitDts localsConvention", () => {
+	it("asIs emits ONLY the original key — no camelCase alias (matches Next.js runtime)", () => {
+		const { dts } = emitDts(["size-sm"], "X.d.ts.map", "asIs");
+		expect(dts).toContain('readonly "size-sm": string;');
+		expect(dts).not.toContain("sizeSm"); // no camelCase alias to be undefined at runtime
+	});
+	it("asIs still emits named exports for identifier-shaped originals", () => {
+		const { dts } = emitDts(["card", "size-sm"], "X.d.ts.map", "asIs");
+		expect(dts).toContain("export const card: string;");
+		// `size-sm` isn't a valid identifier → object member only, no named export
+		expect(dts).toContain('readonly "size-sm": string;');
+		expect(dts).not.toContain("export const size");
+	});
 	it("camelCase + dashes both emit original AND camelCased keys", () => {
 		for (const c of ["camelCase", "dashes"] as const) {
 			const { dts } = emitDts(["size-sm"], "X.d.ts.map", c);

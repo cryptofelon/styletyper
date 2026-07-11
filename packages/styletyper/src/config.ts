@@ -93,6 +93,7 @@ export async function loadConfig(cwd: string): Promise<StyletyperConfig> {
 }
 
 const CONVENTIONS: readonly LocalsConvention[] = [
+	"asIs",
 	"camelCase",
 	"dashes",
 	"camelCaseOnly",

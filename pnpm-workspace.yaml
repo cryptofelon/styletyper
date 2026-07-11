@@ -9,11 +9,13 @@ verifyDepsBeforeRun: false
 
 # pnpm 11 blocks dependency postinstall scripts until each is explicitly
 # allowed (true) or denied (false) here; unacknowledged ones fail strict CI
-# installs. Both of these arrive via the bench package's contestants and their
-# build products are unused on any benchmarked codepath: @parcel/watcher is
-# sass's optional native watcher (we never run `sass --watch`), esbuild is a
-# typed-scss-modules transitive whose JS fallback suffices. Deny both — no
-# third-party postinstall code runs in this workspace.
+# installs. None are needed on any codepath we exercise, so all are denied — no
+# third-party postinstall code runs in this workspace:
+#  - @parcel/watcher — sass's optional native watcher (we never run `sass --watch`)
+#  - esbuild        — a typed-scss-modules transitive whose JS fallback suffices
+#  - sharp          — Next.js's optional image-optimization binary; the Next
+#                     example uses no images, so its native build is unneeded
 allowBuilds:
   "@parcel/watcher": false
   esbuild: false
+  sharp: false

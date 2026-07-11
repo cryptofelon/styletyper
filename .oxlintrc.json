@@ -27,6 +27,12 @@
 			"rules": {
 				"no-unused-vars": "off"
 			}
+		},
+		{
+			"files": ["examples/nextjs-app/**"],
+			"rules": {
+				"import/no-unassigned-import": "off"
+			}
 		}
 	]
 }

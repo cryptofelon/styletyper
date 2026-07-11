@@ -1,14 +1,26 @@
 {
 	"name": "example-nextjs-app",
 	"private": true,
-	"type": "module",
 	"scripts": {
+		"predev": "styletyper",
+		"dev": "concurrently -k -n styletyper,next \"styletyper --watch\" \"next dev\"",
+		"prebuild": "styletyper",
+		"build": "next build",
+		"start": "next start",
 		"gen": "styletyper",
 		"gen:watch": "styletyper --watch",
 		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {
+		"concurrently": "^9.1.2",
+		"next": "^15.5.4",
+		"react": "^19.1.1",
+		"react-dom": "^19.1.1",
+		"sass": "^1.93.2",
 		"styletyper": "workspace:*",
-		"typescript": "^5.9.3"
+		"typescript": "^5.9.3",
+		"@types/node": "^22.10.5",
+		"@types/react": "^19.1.8",
+		"@types/react-dom": "^19.1.6"
 	}
 }

@@ -1,0 +1,22 @@
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	font-family:
+		system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	line-height: 1.5;
+	color: #1a1417;
+	background: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+	html,
+	body {
+		color: #ece6e9;
+		background: #131013;
+	}
+}

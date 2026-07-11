@@ -4,6 +4,10 @@ import type { DtsCache } from "./cache";
 /**
  * How runtime class keys are exposed, mirroring css-loader / Vite's
  * `css.modules.localsConvention`:
+ *  - `asIs`           → only the original key (`"size-xs"`), exactly as authored;
+ *                       no camelCase alias. This is css-loader's own default and
+ *                       what **Next.js** exports at runtime — set it for Next so
+ *                       the emitted keys match Next's runtime exactly.
  *  - `camelCase`      → original (`"size-xs"`) **and** camelCased (`sizeXs`). Vite's
  *                       default; both keys exist at runtime, so we type both.
  *  - `dashes`         → same as `camelCase` for class names (only dash separators
@@ -13,6 +17,7 @@ import type { DtsCache } from "./cache";
  *                       removed) — NOT the original.
  */
 export type LocalsConvention =
+	| "asIs"
 	| "camelCase"
 	| "dashes"
 	| "camelCaseOnly"
