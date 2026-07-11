@@ -5,14 +5,11 @@ import styles from "./Button.module.scss";
 
 export function Button({ children }: { children: React.ReactNode }) {
 	const [count, setCount] = useState(0);
-	// Both `styles.button` and `styles["button--primary"]` are typed by the
-	// generated Button.module.scss.d.ts — try `styles.buton`, it's a compile
-	// error, and F12 jumps to the selector in the .scss.
-	//
-	// NOTE: Next's CSS Modules don't camelCase class names, so use the original
-	// `styles["button--primary"]` here. styletyper also types the camelCase alias
-	// `styles.buttonPrimary` (css-loader/Vite's convention), but Next doesn't
-	// export it at runtime — the original key is the one that works in Next.
+	// `styles.button` and `styles["button--primary"]` are typed by the generated
+	// Button.module.scss.d.ts and are EXACTLY the keys Next exports at runtime —
+	// styletyper.config.mjs sets `localsConvention: "asIs"` to match Next's CSS
+	// Modules. Try `styles.buttonPrimary`: it's a compile error (no camelCase
+	// alias exists), just like at runtime. F12 jumps to the selector in the .scss.
 	return (
 		<button
 			className={`${styles.button} ${styles["button--primary"]}`}

@@ -26,8 +26,11 @@ typo is a red squiggle. F12 on `styles.button` jumps to the selector in the
 - **`package.json`** — `predev` / `prebuild` run a one-shot `styletyper` before
   `next dev` / `next build`; `dev` also runs the watcher alongside the server.
 - **`styletyper.config.mjs`** — sets `src: "app"` so every `styletyper` invocation
-  needs no flags. (It's optional; this is the natural home for load paths, a
-  shared prelude, etc.)
+  needs no flags, and **`localsConvention: "asIs"`** so the generated keys match
+  Next's CSS Modules exactly (Next doesn't camelCase class names — `asIs` means
+  `styles["button--primary"]` is typed and real, with no camelCase alias that
+  would typecheck but be `undefined` at runtime). Vite users want the default
+  `camelCase` instead.
 - **`app/Button.module.scss`** pulls shared variables via a **relative `@use`**
   (`app/styles/_vars.scss`), which resolves natively in both Next's Sass compile
   and styletyper — so no load-path or prelude config is needed anywhere.

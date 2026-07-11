@@ -41,15 +41,17 @@ function expandKeys(
 		entries.push({ key, origin });
 	};
 	// Match css-loader/Vite semantics:
+	//   asIs                    → original ONLY (no camelCase alias) — Next.js default
 	//   camelCase / dashes      → original + camelized (both kept)
 	//   camelCaseOnly / dashesOnly → camelized ONLY (original removed)
 	// `toCamelCase` only camelizes dash separators, so the camelized form is the
 	// same for camelCase and dashes (CSS class names only have dashes).
 	const dropOriginal =
 		convention === "camelCaseOnly" || convention === "dashesOnly";
+	const addCamel = convention !== "asIs";
 	for (const origin of classNames) {
 		if (!dropOriginal) add(origin, origin);
-		add(toCamelCase(origin), origin);
+		if (addCamel) add(toCamelCase(origin), origin);
 	}
 	return entries;
 }

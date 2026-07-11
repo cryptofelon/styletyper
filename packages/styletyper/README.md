@@ -48,7 +48,7 @@ styletyper [dir]                         # default dir: src
   --watch, -w                            # regenerate on change
   --load-path <p>         (repeatable)   # extra SCSS loadPaths (relative to cwd)
   --cwd <dir>                            # package root (NodePackageImporter anchor)
-  --locals-convention <c>                # camelCase (default) | dashes | camelCaseOnly | dashesOnly
+  --locals-convention <c>                # camelCase (default) | asIs | dashes | camelCaseOnly | dashesOnly
   --silence-deprecations <a,b,…>         # Dart Sass deprecation ids to silence
   --prelude-file <p>                     # .scss injected before every .scss compile (like Vite's additionalData)
   --no-cache                             # force a full recompile (ignore the on-disk cache)
@@ -142,12 +142,19 @@ Mirrors css-loader / Vite's `css.modules.localsConvention`:
 | Value | Keys emitted for `.size-xs` |
 |---|---|
 | `camelCase` (default) | `"size-xs"` **and** `sizeXs` |
+| `asIs` | `"size-xs"` only — no camelCase alias |
 | `dashes` | same as `camelCase` for class names |
 | `camelCaseOnly` | `sizeXs` only |
 | `dashesOnly` | `sizeXs` only |
 
 Non-identifier keys become quoted object members; reserved words (e.g. a
 `.switch` class) stay on the default export but aren't emitted as named exports.
+
+**Match your bundler.** The default `camelCase` matches Vite. **Next.js** uses
+css-loader's `asIs` (original names only, no camelCasing) — set
+`localsConvention: "asIs"` for Next so the emitted keys are exactly what Next
+exports at runtime (otherwise the camelCase aliases typecheck but are `undefined`
+in Next). See [`examples/nextjs-app`](../../examples/nextjs-app).
 
 ## Nested / BEM selectors
 
