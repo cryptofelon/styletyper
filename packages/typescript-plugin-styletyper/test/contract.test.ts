@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { generateScssDts } from "styletyper";
+import { generateDts } from "styletyper";
 import type ts from "typescript";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // The plugin entry is a CJS `export = init` factory (for tsserver `require`).
@@ -43,7 +43,7 @@ beforeAll(async () => {
 	scssPath = path.join(dir, "Badge.module.scss");
 	dtsPath = `${scssPath}.d.ts`;
 	writeFileSync(scssPath, SCSS);
-	const result = await generateScssDts(scssPath, { packageDir: dir });
+	const result = await generateDts(scssPath, { packageDir: dir });
 	expect([...result.classNames].sort()).toEqual([
 		"badge",
 		"badge-lg",

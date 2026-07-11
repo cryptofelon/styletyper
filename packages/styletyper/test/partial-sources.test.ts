@@ -4,7 +4,7 @@ import path from "node:path";
 import { decode } from "@jridgewell/sourcemap-codec";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { disposeCompiler } from "../src/compiler";
-import { generateScssDts } from "../src/generate";
+import { generateDts } from "../src/generate";
 
 // Multi-source declaration maps: a class defined in an `@use`d partial gets the
 // PARTIAL added to the map's `sources`, so Go-to-Definition jumps into the
@@ -34,7 +34,7 @@ beforeAll(async () => {
 	writeFileSync(path.join(dir, "_theme.scss"), PARTIAL);
 	widgetPath = path.join(dir, "Widget.module.scss");
 	writeFileSync(widgetPath, WIDGET);
-	const result = await generateScssDts(widgetPath, { packageDir: dir });
+	const result = await generateDts(widgetPath, { packageDir: dir });
 	expect([...result.classNames].sort()).toEqual(["from-partial", "widget"]);
 	dts = readFileSync(`${widgetPath}.d.ts`, "utf8");
 	map = JSON.parse(readFileSync(`${widgetPath}.d.ts.map`, "utf8"));

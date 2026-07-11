@@ -1,4 +1,4 @@
-import { type AsyncCompiler, initAsyncCompiler } from "sass-embedded";
+import type { AsyncCompiler } from "sass-embedded";
 
 // A single long-lived embedded-Sass host process, reused across every file.
 // This is the speed lever: `compile()` (sync) pays process/round-trip overhead
@@ -12,7 +12,9 @@ import { type AsyncCompiler, initAsyncCompiler } from "sass-embedded";
 let instance: Promise<AsyncCompiler> | undefined;
 
 export function getCompiler(): Promise<AsyncCompiler> {
-	instance ??= initAsyncCompiler();
+	// Dynamic import so a fully cache-hit run (which never compiles) never loads
+	// the sass-embedded module or spawns the Dart Sass process.
+	instance ??= import("sass-embedded").then((m) => m.initAsyncCompiler());
 	return instance;
 }
 

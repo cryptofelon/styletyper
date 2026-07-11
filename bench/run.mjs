@@ -24,7 +24,9 @@ const TOOLS = {
 		version: () => pkgVersion("styletyper"),
 		scss: `${BIN}/styletyper src`,
 		css: `${BIN}/styletyper src`,
-		clean: "rm -rf src/*.d.ts src/*.d.ts.map",
+		// Clear the persistent cache too, so `cold` is truly cold (no outputs, no
+		// cache) and `warm` measures a genuine cache hit after the --setup run.
+		clean: "rm -rf src/*.d.ts src/*.d.ts.map node_modules/.cache",
 	},
 	"happy-css-modules": {
 		version: () => pkgVersion("happy-css-modules"),
@@ -101,6 +103,15 @@ const SCENARIOS = [
 		runs: 5,
 	},
 	{
+		id: "scale-2000",
+		files: 2000,
+		classes: 20,
+		syntax: "scss",
+		tools: SCSS_TOOLS,
+		modes: ["cold", "warm"],
+		runs: 5,
+	},
+	{
 		id: "density-5",
 		files: 200,
 		classes: 5,
@@ -136,7 +147,10 @@ function sh(cmd, opts = {}) {
 }
 
 function generateFixture(s) {
-	const dir = path.join(BENCH, "fixtures", s.id);
+	// `.noindex` suffix keeps Spotlight/mdworker from indexing the thousands of
+	// generated tiny stylesheets — that indexing spikes system load mid-run and
+	// trips the calm-gate. Same trick Xcode's DerivedData uses.
+	const dir = path.join(BENCH, "fixtures.noindex", s.id);
 	sh(
 		`node ${path.join(BENCH, "gen-fixtures.mjs")} --out ${dir} --files ${s.files} --classes ${s.classes} --syntax ${s.syntax}`,
 	);
@@ -180,19 +194,30 @@ const MAX_CV = 0.12;
 const cells = [];
 
 for (const s of SCENARIOS) {
-	const dir = generateFixture(s);
+	const cellPath = (toolName, mode) =>
+		path.join(
+			RESULTS,
+			`${s.id}--${toolName.replaceAll(" ", "_")}--${mode}.json`,
+		);
+	// If every cell in this scenario is already committed, skip regenerating its
+	// fixture. Writing thousands of files (a 2000-file fixture) spikes I/O load,
+	// which pollutes the OTHER cells we still need to measure this run.
+	const needed = s.modes.flatMap((mode) =>
+		s.tools.filter((t) => TOOLS[t][s.syntax]).map((t) => cellPath(t, mode)),
+	);
+	const fullyCached = needed.every((p) => existsSync(p));
+	const dir = fullyCached ? null : generateFixture(s);
 	console.log(
-		`\n=== ${s.id} (${s.files} files × ${s.classes} classes, ${s.syntax}) ===`,
+		`\n=== ${s.id} (${s.files} files × ${s.classes} classes, ${s.syntax})${
+			fullyCached ? " — resume, fixture skipped" : ""
+		} ===`,
 	);
 	for (const mode of s.modes) {
 		for (const toolName of s.tools) {
 			const tool = TOOLS[toolName];
 			const cmd = tool[s.syntax];
 			if (!cmd) continue;
-			const jsonPath = path.join(
-				RESULTS,
-				`${s.id}--${toolName.replaceAll(" ", "_")}--${mode}.json`,
-			);
+			const jsonPath = cellPath(toolName, mode);
 			const record = (r, load, reran) =>
 				cells.push({
 					scenario: s.id,
@@ -290,11 +315,11 @@ ${versions}
 
 ## SCSS — cold (no outputs, no caches)
 
-${table(["scale-10", "scale-50", "scale-200", "scale-1000"], SCSS_TOOLS, "cold", "Scale")}
+${table(["scale-10", "scale-50", "scale-200", "scale-1000", "scale-2000"], SCSS_TOOLS, "cold", "Scale")}
 
 ## SCSS — warm rerun (outputs present, nothing changed)
 
-${table(["scale-10", "scale-50", "scale-200", "scale-1000"], SCSS_TOOLS, "warm", "Scale")}
+${table(["scale-10", "scale-50", "scale-200", "scale-1000", "scale-2000"], SCSS_TOOLS, "warm", "Scale")}
 
 ## SCSS — class density, cold (200 files)
 

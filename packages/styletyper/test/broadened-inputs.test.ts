@@ -11,8 +11,8 @@ import { decode } from "@jridgewell/sourcemap-codec";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { disposeCompiler } from "../src/compiler";
 import { extractClasses } from "../src/extract";
-import { generateScssDts } from "../src/generate";
-import { isModuleStylesheet, scanModuleScss } from "../src/scan";
+import { generateDts } from "../src/generate";
+import { isModuleStylesheet, scanModuleStylesheets } from "../src/scan";
 
 // `.module.css` and `.module.sass` route through the SAME sass-embedded
 // pipeline as `.module.scss` — `compileAsync` picks the syntax from the file
@@ -77,7 +77,7 @@ describe(".module.css (plain CSS, incl. native nesting)", () => {
 	beforeAll(async () => {
 		cssPath = path.join(dir, "Panel.module.css");
 		writeFileSync(cssPath, CSS);
-		const result = await generateScssDts(cssPath, { packageDir: dir });
+		const result = await generateDts(cssPath, { packageDir: dir });
 		expect([...result.classNames].sort()).toEqual([
 			"panel",
 			"panel-header",
@@ -126,7 +126,7 @@ describe(".module.sass (indented syntax)", () => {
 	beforeAll(async () => {
 		sassPath = path.join(dir, "Chip.module.sass");
 		writeFileSync(sassPath, SASS);
-		const result = await generateScssDts(sassPath, { packageDir: dir });
+		const result = await generateDts(sassPath, { packageDir: dir });
 		expect([...result.classNames].sort()).toEqual([
 			"chip",
 			"chip-lg",
@@ -188,7 +188,7 @@ describe("scanning + filtering", () => {
 		expect(isModuleStylesheet("A.module.scss.d.ts")).toBe(false);
 	});
 
-	it("scanModuleScss collects all three syntaxes (and skips node_modules)", async () => {
+	it("scanModuleStylesheets collects all three syntaxes (and skips node_modules)", async () => {
 		const scanDir = path.join(dir, "scan-root");
 		mkdirSync(path.join(scanDir, "node_modules", "dep"), { recursive: true });
 		writeFileSync(path.join(scanDir, "a.module.scss"), "");
@@ -199,7 +199,9 @@ describe("scanning + filtering", () => {
 			path.join(scanDir, "node_modules", "dep", "e.module.css"),
 			"",
 		);
-		const found = (await scanModuleScss(scanDir)).map((f) => path.basename(f));
+		const found = (await scanModuleStylesheets(scanDir)).map((f) =>
+			path.basename(f),
+		);
 		expect(found.sort()).toEqual([
 			"a.module.scss",
 			"b.module.css",

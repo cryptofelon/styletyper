@@ -9,7 +9,7 @@ import path from "node:path";
 
 const BENCH = import.meta.dirname;
 const BIN = path.join(BENCH, "node_modules", ".bin");
-const FIXTURE = path.join(BENCH, "fixtures", "watch-200");
+const FIXTURE = path.join(BENCH, "fixtures.noindex", "watch-200");
 const TARGET = path.join(FIXTURE, "src", "Widget42.module.scss");
 const DTS = `${TARGET}.d.ts`;
 const SAVES = 7;

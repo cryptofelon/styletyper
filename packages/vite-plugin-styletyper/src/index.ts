@@ -1,7 +1,9 @@
 import {
+	createCache,
 	disposeCompiler,
+	type DtsCache,
 	findWorkspaceRoot,
-	generateScssDts,
+	generateDts,
 	isModuleStylesheet,
 	type LocalsConvention,
 	nearestPackageDir,
@@ -61,6 +63,20 @@ export function styletyper(options: StyletyperPluginOptions = {}): Plugin {
 		return dir;
 	};
 
+	// One content cache per owning package dir, loaded once and reused. In dev it
+	// lives in memory across the session; it's flushed to disk on `buildEnd` so the
+	// next process (a CI `vite build`, say) starts warm. Keyed by dir since a
+	// monorepo build can touch stylesheets from several packages.
+	const caches = new Map<string, Promise<DtsCache>>();
+	const getCache = (dir: string): Promise<DtsCache> => {
+		let cache = caches.get(dir);
+		if (!cache) {
+			cache = createCache(dir);
+			caches.set(dir, cache);
+		}
+		return cache;
+	};
+
 	return {
 		name: "styletyper",
 		configResolved(config: ResolvedConfig) {
@@ -102,17 +118,23 @@ export function styletyper(options: StyletyperPluginOptions = {}): Plugin {
 			if (!enabled) return null;
 			const file = id.split("?", 1)[0];
 			if (file.startsWith("\0") || !isModuleStylesheet(file)) return null;
-			await generateScssDts(file, {
-				packageDir: await resolvePackageDir(file),
+			const packageDir = await resolvePackageDir(file);
+			await generateDts(file, {
+				packageDir,
 				loadPaths,
 				localsConvention,
 				silenceDeprecations: options.silenceDeprecations,
+				cache: await getCache(packageDir),
 			});
 			return null;
 		},
 		async buildEnd() {
-			// Tear down the embedded-Sass process at the end of a build. In dev the
-			// compiler is recreated lazily on the next change.
+			// Flush every content cache to disk so the next process starts warm, then
+			// tear down the embedded-Sass process. In dev the compiler is recreated
+			// lazily on the next change.
+			await Promise.all(
+				[...caches.values()].map(async (c) => (await c).save()),
+			);
 			await disposeCompiler();
 		},
 	};

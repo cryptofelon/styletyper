@@ -1,4 +1,5 @@
 // Shared option types + small string helpers used across the pipeline.
+import type { DtsCache } from "./cache";
 
 /**
  * How runtime class keys are exposed, mirroring css-loader / Vite's
@@ -45,6 +46,13 @@ export interface CompileOptions {
 export interface GenerateOptions extends CompileOptions {
 	/** Key convention to emit. Defaults to `camelCase` (both keys). */
 	localsConvention?: LocalsConvention;
+	/**
+	 * Optional content cache (see {@link DtsCache} / `createCache`). When set,
+	 * `generateDts` skips the compile for a stylesheet whose inputs are unchanged
+	 * since the last run. The caller owns its lifecycle: create once, reuse across
+	 * files, and `save()` at the end. Omit it for a pure, cache-free compile.
+	 */
+	cache?: DtsCache;
 }
 
 /**

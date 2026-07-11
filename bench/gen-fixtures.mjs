@@ -1,6 +1,6 @@
 // Deterministic fixture generator for the benchmark suite.
 //
-//   node gen-fixtures.mjs --out fixtures/scale-200 --files 200 --classes 20 \
+//   node gen-fixtures.mjs --out fixtures.noindex/scale-200 --files 200 --classes 20 \
 //        --syntax scss --partial-share 0.25 --nesting bem
 //
 // Fully seeded (mulberry32) — identical inputs always produce byte-identical
