@@ -1,6 +1,6 @@
 {
 	"name": "styletyper",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "TypeScript declaration generator for SCSS/CSS modules on a native-speed toolchain (Dart Sass via sass-embedded + Lightning CSS in Rust). Programmatic API and CLI; ESM output with declaration source maps. The Vite plugin ships separately as vite-plugin-styletyper.",
 	"type": "module",
 	"license": "MIT",
