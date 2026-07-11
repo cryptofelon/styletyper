@@ -1,10 +1,19 @@
-# styletyper
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/logo-dark.svg">
+    <img src="./docs/assets/logo-light.svg" alt="styletyper" width="340">
+  </picture>
+</p>
 
-[![CI](https://github.com/cryptofelon/styletyper/actions/workflows/ci.yml/badge.svg)](https://github.com/cryptofelon/styletyper/actions/workflows/ci.yml)
-<!-- Uncomment after the first npm publish (they 404 until then):
-[![npm (vite-plugin-styletyper)](https://img.shields.io/npm/v/vite-plugin-styletyper?label=vite-plugin-styletyper)](https://www.npmjs.com/package/vite-plugin-styletyper)
-[![npm (styletyper)](https://img.shields.io/npm/v/styletyper?label=styletyper)](https://www.npmjs.com/package/styletyper)
--->
+<p align="center">
+  <a href="https://github.com/cryptofelon/styletyper/actions/workflows/ci.yml"><img src="https://github.com/cryptofelon/styletyper/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/cryptofelon/styletyper?color=blue" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A5%2020-brightgreen" alt="Node >= 20">
+  <!-- Uncomment after the first npm publish (they 404 until then):
+  <a href="https://www.npmjs.com/package/vite-plugin-styletyper"><img src="https://img.shields.io/npm/v/vite-plugin-styletyper?label=vite-plugin-styletyper" alt="npm: vite-plugin-styletyper"></a>
+  <a href="https://www.npmjs.com/package/styletyper"><img src="https://img.shields.io/npm/v/styletyper?label=styletyper" alt="npm: styletyper"></a>
+  -->
+</p>
 
 Type-safe CSS Modules for TypeScript, generated automatically as you work.
 Class names autocomplete, a typo'd or deleted class is a compile-time error, and
