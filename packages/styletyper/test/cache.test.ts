@@ -29,7 +29,10 @@ describe("content cache", () => {
 		const first = await generateStylesheetDts(file, { packageDir: dir, cache });
 		expect(first.wrote).toBe(true);
 
-		const second = await generateStylesheetDts(file, { packageDir: dir, cache });
+		const second = await generateStylesheetDts(file, {
+			packageDir: dir,
+			cache,
+		});
 		expect(second.wrote).toBe(false);
 		expect(second.classNames).toEqual(["btn"]); // cached class names preserved
 	});
@@ -44,7 +47,10 @@ describe("content cache", () => {
 		// process (which is exactly what the "warm" benchmark measures).
 		const reloaded = await createCache(dir);
 		expect(await reloaded.isFresh(file, { packageDir: dir })).toBeTruthy();
-		const rerun = await generateStylesheetDts(file, { packageDir: dir, cache: reloaded });
+		const rerun = await generateStylesheetDts(file, {
+			packageDir: dir,
+			cache: reloaded,
+		});
 		expect(rerun.wrote).toBe(false);
 	});
 

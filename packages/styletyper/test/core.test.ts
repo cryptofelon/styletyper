@@ -190,9 +190,9 @@ describe("generateStylesheetDts (error paths)", () => {
 	it("surfaces a human-readable error (with the file path) on a SCSS syntax error", async () => {
 		const bad = path.join(tmp, "Bad.module.scss");
 		writeFileSync(bad, ".x { color: ;\n"); // missing value → Sass parse error
-		await expect(generateStylesheetDts(bad, { packageDir: tmp })).rejects.toThrow(
-			/SCSS compile failed for .*Bad\.module\.scss/,
-		);
+		await expect(
+			generateStylesheetDts(bad, { packageDir: tmp }),
+		).rejects.toThrow(/SCSS compile failed for .*Bad\.module\.scss/);
 	});
 
 	it("emits a valid (empty) .d.ts for a module with zero exported classes", async () => {
