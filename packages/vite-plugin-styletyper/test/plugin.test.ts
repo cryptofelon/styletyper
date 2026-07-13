@@ -1,8 +1,15 @@
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { ResolvedConfig } from "vite";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { disposeCompiler } from "styletyper";
 import styletyperDefault, { styletyper } from "../src/index";
 
@@ -13,11 +20,14 @@ let scss: string;
 let dtsFile: string;
 let scssMap: string;
 
-// Minimal ResolvedConfig stub — the plugin only reads root/command/css.
-const cfg = (over: Partial<ResolvedConfig> = {}): ResolvedConfig =>
+// Minimal ResolvedConfig stub — the plugin only reads root/command/mode/css.
+// Loosely typed so tests can hand nested css shapes without replaying Vite's
+// full option types.
+const cfg = (over: Record<string, unknown> = {}): ResolvedConfig =>
 	({
 		root: dir,
 		command: "serve",
+		mode: "development",
 		css: {},
 		...over,
 	}) as unknown as ResolvedConfig;
@@ -27,6 +37,8 @@ const cfg = (over: Partial<ResolvedConfig> = {}): ResolvedConfig =>
 function hooks(plugin: ReturnType<typeof styletyper>) {
 	return plugin as unknown as {
 		configResolved: (c: ResolvedConfig) => void | Promise<void>;
+		buildStart: () => Promise<void>;
+		configureServer: (server: unknown) => void;
 		transform: (code: string, id: string) => Promise<unknown>;
 		buildEnd: () => Promise<void>;
 	};
@@ -69,15 +81,164 @@ describe("styletyper() Vite plugin", () => {
 		expect(out).toBeNull(); // pure side-effect — never rewrites the CSS
 		expect(existsSync(dtsFile)).toBe(true);
 		expect(existsSync(scssMap)).toBe(true);
-		await p.buildEnd(); // disposes the compiler without throwing
+		await p.buildEnd(); // flushes caches + disposes the compiler without throwing
 	});
 
-	it("is disabled when the current mode is excluded by enabledMode", async () => {
+	it("is disabled when the resolved mode is excluded by enabledMode", async () => {
 		rmSync(dtsFile, { force: true });
 		rmSync(scssMap, { force: true });
 		const p = hooks(styletyper({ enabledMode: ["production"] }));
-		await p.configResolved(cfg({ command: "serve" })); // development → disabled
+		await p.configResolved(cfg({ mode: "development" })); // excluded → disabled
 		expect(await p.transform("", scss)).toBeNull();
 		expect(existsSync(dtsFile)).toBe(false);
+	});
+
+	it("is enabled in ANY mode by default — custom --mode values included", async () => {
+		const p = hooks(styletyper());
+		await p.configResolved(cfg({ mode: "staging" }));
+		await p.transform("", scss);
+		expect(existsSync(dtsFile)).toBe(true);
+	});
+
+	it('defaults to "asIs" with an unconfigured Vite: kebab class emits ONLY the original key', async () => {
+		const file = path.join(dir, "Conv.module.scss");
+		writeFileSync(file, ".size-xs {\n\twidth: 1px;\n}\n");
+		const p = hooks(styletyper());
+		await p.configResolved(cfg()); // css: {} — no localsConvention configured
+		await p.transform("", file);
+		const dts = readFileSync(`${file}.d.ts`, "utf8");
+		expect(dts).toContain('"size-xs"');
+		expect(dts).not.toContain("sizeXs"); // no camelCase alias…
+		expect(dts).not.toContain("export const"); // …and no phantom named export
+	});
+
+	it("mirrors css.modules.localsConvention (camelCaseOnly → only camelized keys)", async () => {
+		const file = path.join(dir, "ConvOnly.module.scss");
+		writeFileSync(file, ".size-sm {\n\twidth: 2px;\n}\n");
+		const p = hooks(styletyper());
+		await p.configResolved(
+			cfg({ css: { modules: { localsConvention: "camelCaseOnly" } } }),
+		);
+		await p.transform("", file);
+		const dts = readFileSync(`${file}.d.ts`, "utf8");
+		expect(dts).toContain("sizeSm");
+		expect(dts).not.toContain("size-sm"); // original key removed
+	});
+
+	it("replays a string additionalData as the SCSS prelude", async () => {
+		const themeDir = path.join(dir, "theme");
+		mkdirSync(themeDir, { recursive: true });
+		writeFileSync(path.join(themeDir, "_vars.scss"), "$brand: #b91c1c;\n");
+		const file = path.join(dir, "Brand.module.scss");
+		// Compiles ONLY if the prelude's `@use "vars" as *;` is prepended.
+		writeFileSync(file, ".brand {\n\tcolor: $brand;\n}\n");
+		const p = hooks(styletyper());
+		await p.configResolved(
+			cfg({
+				css: {
+					preprocessorOptions: {
+						scss: {
+							additionalData: '@use "vars" as *;',
+							loadPaths: [themeDir],
+						},
+					},
+				},
+			}),
+		);
+		await p.transform("", file);
+		const dts = readFileSync(`${file}.d.ts`, "utf8");
+		expect(dts).toContain("brand");
+	});
+
+	it("warns on function-form additionalData and still generates", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			const file = path.join(dir, "NoPrelude.module.scss");
+			writeFileSync(file, ".plain {\n\tcolor: blue;\n}\n");
+			const p = hooks(styletyper());
+			await p.configResolved(
+				cfg({
+					css: {
+						preprocessorOptions: {
+							scss: { additionalData: (source: string) => source },
+						},
+					},
+				}),
+			);
+			expect(warn).toHaveBeenCalledWith(
+				expect.stringContaining("additionalData"),
+			);
+			await p.transform("", file); // module doesn't need the prelude
+			expect(existsSync(`${file}.d.ts`)).toBe(true);
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
+	it("resolves null (never rejects) on a syntactically broken stylesheet", async () => {
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		try {
+			const file = path.join(dir, "Broken.module.scss");
+			writeFileSync(file, ".broken {\n\tcolor: ;\n}\n");
+			const p = hooks(styletyper());
+			await p.configResolved(cfg());
+			await expect(p.transform("", file)).resolves.toBeNull();
+			expect(error).toHaveBeenCalledWith(
+				expect.stringContaining("[styletyper]"),
+			);
+			expect(existsSync(`${file}.d.ts`)).toBe(false);
+			rmSync(file); // don't leave it for later scans of `dir`
+		} finally {
+			error.mockRestore();
+		}
+	});
+
+	it("configureServer: types upfront, removes typings on unlink, types on add", async () => {
+		// Fresh root: the upfront pass scans it, so keep it to exactly one module.
+		const devDir = mkdtempSync(path.join(tmpdir(), "styletyper-plugin-dev-"));
+		const log = vi.spyOn(console, "log").mockImplementation(() => {});
+		try {
+			const file = path.join(devDir, "Card.module.scss");
+			writeFileSync(file, ".card {\n\tcolor: teal;\n}\n");
+			const p = hooks(styletyper());
+			await p.configResolved(cfg({ root: devDir }));
+			const handlers: Record<string, (f: string) => Promise<unknown>> = {};
+			p.configureServer({
+				watcher: {
+					on: (event: string, cb: (f: string) => Promise<unknown>) => {
+						handlers[event] = cb;
+					},
+				},
+			});
+			// The startup pass is fire-and-forget (never blocks the server) — wait
+			// for its side effects instead of a return value.
+			await vi.waitFor(
+				() => {
+					expect(existsSync(`${file}.d.ts`)).toBe(true);
+				},
+				{ timeout: 10_000 },
+			);
+			await vi.waitFor(
+				() => {
+					expect(log).toHaveBeenCalledWith(
+						expect.stringMatching(/^\[styletyper\] typed \d+ stylesheet/),
+					);
+				},
+				{ timeout: 10_000 },
+			);
+			// Deleting the stylesheet deletes its generated typings.
+			rmSync(file);
+			await handlers.unlink(file);
+			expect(existsSync(`${file}.d.ts`)).toBe(false);
+			expect(existsSync(`${file}.d.ts.map`)).toBe(false);
+			// A new module is typed as soon as the file exists (before any import).
+			const added = path.join(devDir, "New.module.scss");
+			writeFileSync(added, ".fresh {\n\tcolor: navy;\n}\n");
+			await handlers.add(added);
+			expect(existsSync(`${added}.d.ts`)).toBe(true);
+		} finally {
+			log.mockRestore();
+			rmSync(devDir, { recursive: true, force: true });
+		}
 	});
 });
