@@ -13,8 +13,11 @@ permissions:
 
 jobs:
   release:
-    # Gate: only the canonical repo releases. Publishing additionally requires
-    # the NPM_TOKEN secret to be configured.
+    # Gate: only the canonical repo releases. Publishing uses npm Trusted
+    # Publishing (OIDC) — each package's npm settings register THIS repo +
+    # workflow file as its trusted publisher, so no npm token exists at all.
+    # `permissions.id-token: write` above is what lets the npm CLI mint the
+    # OIDC credential; provenance is attested automatically on this path.
     if: github.repository == 'cryptofelon/styletyper'
     runs-on: ubuntu-latest
     steps:
@@ -24,8 +27,14 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
+
+      # Trusted Publishing requires npm >= 11.5.1 (`changeset publish` shells
+      # out to `npm publish`, so the npm CLI version is what matters even in
+      # a pnpm repo). Node 24 bundles npm 11, but pin latest to be explicit.
+      - name: Update npm for Trusted Publishing
+        run: npm install -g npm@latest
 
       - name: Install
         run: pnpm install --frozen-lockfile
@@ -37,4 +46,3 @@ jobs:
           publish: pnpm release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
