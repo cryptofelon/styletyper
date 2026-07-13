@@ -7,7 +7,10 @@ Definition) next to every `*.module.{scss,css,sass}`. This package is the
 
 Using **Vite**? Install
 [`vite-plugin-styletyper`](https://www.npmjs.com/package/vite-plugin-styletyper)
-instead — it wraps this package and wires generation into dev and build.
+instead — it wraps this package and wires generation into dev and build. On
+**Next.js**, same idea:
+[`next-plugin-styletyper`](https://www.npmjs.com/package/next-plugin-styletyper)
+is one line in `next.config`.
 
 Built on `sass-embedded` (Dart Sass, native binary) and
 [Lightning CSS](https://lightningcss.dev/) (Rust) — the fastest toolchain of any
@@ -150,7 +153,8 @@ for (const file of await scanModuleStylesheets("src")) {
   optional [config file](#config-file-optional) loader and flag-merge used by the CLI.
 
 `opts` (`GenerateOptions`): `packageDir`, `loadPaths`, `localsConvention`,
-`silenceDeprecations`, and `prelude` (`.scss`-only injected SCSS).
+`silenceDeprecations`, `prelude` (`.scss`-only injected SCSS), and `cache` —
+pass `createCache(dir)`'s result to skip unchanged files like the CLI does.
 
 ## `localsConvention`
 
@@ -210,4 +214,4 @@ error, never a mystery load). Resolution anchors at the file's nearest
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](https://github.com/cryptofelon/styletyper/blob/main/packages/styletyper/LICENSE)

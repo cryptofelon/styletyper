@@ -79,7 +79,7 @@ injected variables and mixins type-check.
 | `enabledMode` | all modes | Vite modes the plugin runs in, matched against the resolved `config.mode` — e.g. `"development"`, `"production"`, `"staging"`, or any custom `--mode`. Unset = always on; `["development"]` skips production builds. |
 | `loadPaths` | from Vite config | Extra SCSS load paths for bare `@use "theme/…"`. |
 | `localsConvention` | from Vite config (else `asIs`) | Which keys are emitted. `asIs` = original keys only, matching an unconfigured Vite. Vite's function form can't be replayed — the plugin warns and emits `asIs`. |
-| `prelude` | from Vite config | SCSS prepended before every `.scss` compile (never `.css`/`.sass`). Defaults to a string `additionalData`; the function form can't be replayed — the plugin warns, and you set the equivalent SCSS here. |
+| `prelude` | from Vite config | SCSS prepended before every `.scss` compile (never `.css`/`.sass`). Defaults to your `additionalData` when it's a string; the function form can't be replayed — the plugin warns, and you set the equivalent SCSS here. |
 | `silenceDeprecations` | `[]` | Dart Sass deprecation ids to silence. |
 
 The plugin `name` is `"styletyper"` (stable, so it can be located or pruned in
