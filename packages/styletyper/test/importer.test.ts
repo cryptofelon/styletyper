@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { disposeCompiler } from "../src/compiler";
-import { generateDts } from "../src/generate";
+import { generateStylesheetDts } from "../src/generate";
 
 // The package-specifier importer must honor the sass ecosystem's export
 // conditions (`sass`, `style`, `default`) and must NEVER resolve a specifier
@@ -89,7 +89,7 @@ async function classesOf(scss: string): Promise<string[]> {
 		`T${Math.floor(Math.random() * 1e9)}.module.scss`,
 	);
 	writeFileSync(file, scss);
-	const { classNames } = await generateDts(file, { packageDir: dir });
+	const { classNames } = await generateStylesheetDts(file, { packageDir: dir });
 	return [...classNames].sort();
 }
 

@@ -25,9 +25,9 @@ The plugin takes **zero options**; everything below it needs is read from
 
 - **`css.preprocessorOptions.scss.additionalData: '@use "tokens" as *;'`** —
   Vite prepends this to every `.scss` compile, so `$accent` and friends exist
-  everywhere for free. styletyper (0.2.0+) **replays the same prelude** into
-  its own Sass compile — without the replay, every module would fail type
-  generation with "Undefined variable".
+  everywhere for free. The plugin (vite-plugin-styletyper 0.2.0+) **replays the
+  same prelude** into its own Sass compile — without the replay, every module
+  would fail type generation with "Undefined variable".
 - **`css.preprocessorOptions.scss.loadPaths`** — makes the bare `@use "tokens"`
   / `@use "mixins"` specifiers resolve into `src/styles`. styletyper passes the
   same load paths through, so explicit `@use "mixins" as m;`

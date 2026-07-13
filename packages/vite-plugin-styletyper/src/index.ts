@@ -5,7 +5,7 @@ import {
 	disposeCompiler,
 	type DtsCache,
 	findWorkspaceRoot,
-	generateDts,
+	generateStylesheetDts,
 	hasSkippedSegment,
 	isModuleStylesheet,
 	type LocalsConvention,
@@ -133,7 +133,7 @@ export function styletyper(options: StyletyperPluginOptions = {}): Plugin {
 	const generateFor = async (file: string): Promise<boolean> => {
 		try {
 			const packageDir = await resolvePackageDir(file);
-			await generateDts(file, {
+			await generateStylesheetDts(file, {
 				packageDir,
 				loadPaths,
 				localsConvention,

@@ -1,7 +1,7 @@
 // Public programmatic API — the core generator, shared by the `styletyper` CLI
 // and by the standalone `vite-plugin-styletyper` package (which depends on this
 // one). Importing the core never touches vite.
-export { generateDts } from "./generate";
+export { generateDts, generateStylesheetDts } from "./generate";
 export type { GenerateResult } from "./generate";
 export { extractClasses } from "./extract";
 export type { ExtractResult } from "./extract";

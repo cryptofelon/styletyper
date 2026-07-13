@@ -3,7 +3,7 @@
 A real, runnable Next.js App Router app. Next has first-class CSS Modules but no
 **types** for them — `styles.button` is `any`, and a typo fails silently.
 [`next-plugin-styletyper`](../../packages/next-plugin-styletyper) fills that gap:
-one line in `next.config`, and every `*.module.{scss,css}` gets a typed sibling
+one line in `next.config`, and every `*.module.{scss,css,sass}` gets a typed sibling
 `.d.ts` (+ `.d.ts.map` for native Go to Definition) — for the whole app on
 `next build`, and live on save in `next dev`. No CLI, no extra process; it runs
 in-process and works with both webpack and Turbopack.

@@ -11,7 +11,7 @@ import { decode } from "@jridgewell/sourcemap-codec";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { disposeCompiler } from "../src/compiler";
 import { extractClasses } from "../src/extract";
-import { generateDts } from "../src/generate";
+import { generateStylesheetDts } from "../src/generate";
 import { isModuleStylesheet, scanModuleStylesheets } from "../src/scan";
 
 // `.module.css` and `.module.sass` route through the SAME sass-embedded
@@ -77,7 +77,7 @@ describe(".module.css (plain CSS, incl. native nesting)", () => {
 	beforeAll(async () => {
 		cssPath = path.join(dir, "Panel.module.css");
 		writeFileSync(cssPath, CSS);
-		const result = await generateDts(cssPath, {
+		const result = await generateStylesheetDts(cssPath, {
 			packageDir: dir,
 			localsConvention: "camelCase",
 		});
@@ -129,7 +129,7 @@ describe(".module.sass (indented syntax)", () => {
 	beforeAll(async () => {
 		sassPath = path.join(dir, "Chip.module.sass");
 		writeFileSync(sassPath, SASS);
-		const result = await generateDts(sassPath, {
+		const result = await generateStylesheetDts(sassPath, {
 			packageDir: dir,
 			localsConvention: "camelCase",
 		});

@@ -5,7 +5,7 @@ import path from "node:path";
 import serverHarness from "@typescript/server-harness";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { disposeCompiler } from "../src/compiler";
-import { generateDts } from "../src/generate";
+import { generateStylesheetDts } from "../src/generate";
 
 // REAL-tsserver integration test. The generated `.d.ts.map` must be followed by
 // tsserver's NATIVE declaration-map support — no language-service plugin, no
@@ -138,10 +138,10 @@ beforeAll(async () => {
 	writeFileSync(badgePath, BADGE);
 	writeFileSync(consumerPath, CONSUMER);
 	const conv = { packageDir: dir, localsConvention: "camelCase" } as const;
-	await generateDts(scssPath, conv);
-	await generateDts(cssPath, conv);
-	await generateDts(sassPath, conv);
-	await generateDts(badgePath, conv);
+	await generateStylesheetDts(scssPath, conv);
+	await generateStylesheetDts(cssPath, conv);
+	await generateStylesheetDts(sassPath, conv);
+	await generateStylesheetDts(badgePath, conv);
 	await disposeCompiler();
 
 	const require = createRequire(import.meta.url);

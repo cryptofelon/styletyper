@@ -7,7 +7,7 @@ import { decode } from "@jridgewell/sourcemap-codec";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { disposeCompiler } from "../src/compiler";
 import { emitDts } from "../src/emit";
-import { generateDts } from "../src/generate";
+import { generateStylesheetDts } from "../src/generate";
 import {
 	dashesCamelCase,
 	isExportableIdentifier,
@@ -123,9 +123,9 @@ describe("emitDts localsConvention", () => {
 	});
 });
 
-describe("generateDts (pipeline: sass-embedded → Lightning CSS → emit)", () => {
+describe("generateStylesheetDts (pipeline: sass-embedded → Lightning CSS → emit)", () => {
 	it("compiles a .module.scss and writes a correct .d.ts + .d.ts.map", async () => {
-		const result = await generateDts(fixture, {
+		const result = await generateStylesheetDts(fixture, {
 			packageDir: dir,
 			localsConvention: "camelCase",
 		});
@@ -180,7 +180,7 @@ describe("buildDeclarationMap — comment/string-aware locateClass", () => {
 	});
 });
 
-describe("generateDts (error paths)", () => {
+describe("generateStylesheetDts (error paths)", () => {
 	let tmp: string;
 	beforeAll(() => {
 		tmp = mkdtempSync(path.join(tmpdir(), "styletyper-err-"));
@@ -190,15 +190,15 @@ describe("generateDts (error paths)", () => {
 	it("surfaces a human-readable error (with the file path) on a SCSS syntax error", async () => {
 		const bad = path.join(tmp, "Bad.module.scss");
 		writeFileSync(bad, ".x { color: ;\n"); // missing value → Sass parse error
-		await expect(generateDts(bad, { packageDir: tmp })).rejects.toThrow(
-			/SCSS compile failed for .*Bad\.module\.scss/,
-		);
+		await expect(
+			generateStylesheetDts(bad, { packageDir: tmp }),
+		).rejects.toThrow(/SCSS compile failed for .*Bad\.module\.scss/);
 	});
 
 	it("emits a valid (empty) .d.ts for a module with zero exported classes", async () => {
 		const empty = path.join(tmp, "Empty.module.scss");
 		writeFileSync(empty, "$gap: 8px; // variables only, no class selectors\n");
-		const result = await generateDts(empty, { packageDir: tmp });
+		const result = await generateStylesheetDts(empty, { packageDir: tmp });
 		expect(result.classNames).toEqual([]);
 		const out = await readFile(`${empty}.d.ts`, "utf8");
 		expect(out).toContain("declare const styles: {");
@@ -221,7 +221,7 @@ describe("nested/BEM source mapping (chained sass CSS→SCSS map)", () => {
 	it("maps &__el and &--mod to their real source line (not the file top)", async () => {
 		const file = path.join(tmp, "Card.module.scss");
 		writeFileSync(file, SCSS);
-		const result = await generateDts(file, { packageDir: tmp });
+		const result = await generateStylesheetDts(file, { packageDir: tmp });
 		expect([...result.classNames].sort()).toEqual([
 			"card",
 			"card--active",

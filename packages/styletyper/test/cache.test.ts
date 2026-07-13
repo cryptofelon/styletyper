@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createCache } from "../src/cache";
 import { disposeCompiler } from "../src/compiler";
-import { generateDts } from "../src/generate";
+import { generateStylesheetDts } from "../src/generate";
 
 let dir: string;
 
@@ -26,10 +26,13 @@ describe("content cache", () => {
 		const cache = await createCache(dir);
 		const file = write("Btn.module.scss", ".btn { color: red; }\n");
 
-		const first = await generateDts(file, { packageDir: dir, cache });
+		const first = await generateStylesheetDts(file, { packageDir: dir, cache });
 		expect(first.wrote).toBe(true);
 
-		const second = await generateDts(file, { packageDir: dir, cache });
+		const second = await generateStylesheetDts(file, {
+			packageDir: dir,
+			cache,
+		});
 		expect(second.wrote).toBe(false);
 		expect(second.classNames).toEqual(["btn"]); // cached class names preserved
 	});
@@ -37,24 +40,27 @@ describe("content cache", () => {
 	it("persists across processes — a cache reloaded from disk still hits", async () => {
 		const cache = await createCache(dir);
 		const file = write("Btn.module.scss", ".btn { color: red; }\n");
-		await generateDts(file, { packageDir: dir, cache });
+		await generateStylesheetDts(file, { packageDir: dir, cache });
 		await cache.save();
 
 		// A brand-new cache object reading the saved file stands in for a fresh
 		// process (which is exactly what the "warm" benchmark measures).
 		const reloaded = await createCache(dir);
 		expect(await reloaded.isFresh(file, { packageDir: dir })).toBeTruthy();
-		const rerun = await generateDts(file, { packageDir: dir, cache: reloaded });
+		const rerun = await generateStylesheetDts(file, {
+			packageDir: dir,
+			cache: reloaded,
+		});
 		expect(rerun.wrote).toBe(false);
 	});
 
 	it("recompiles and re-emits when the stylesheet gains a class", async () => {
 		const cache = await createCache(dir);
 		const file = write("Btn.module.scss", ".btn { color: red; }\n");
-		await generateDts(file, { packageDir: dir, cache });
+		await generateStylesheetDts(file, { packageDir: dir, cache });
 
 		write("Btn.module.scss", ".btn { color: red; }\n.big { font: 2rem; }\n");
-		const rerun = await generateDts(file, { packageDir: dir, cache });
+		const rerun = await generateStylesheetDts(file, { packageDir: dir, cache });
 		expect(rerun.wrote).toBe(true);
 		expect(rerun.classNames).toEqual(["big", "btn"]);
 		expect(readFileSync(`${file}.d.ts`, "utf8")).toContain("big");
@@ -69,7 +75,7 @@ describe("content cache", () => {
 		);
 		const opts = { packageDir: dir, loadPaths: [dir] };
 
-		await generateDts(file, { ...opts, cache });
+		await generateStylesheetDts(file, { ...opts, cache });
 		expect(await cache.isFresh(file, opts)).toBeTruthy();
 
 		// Editing only the partial must still invalidate the dependent module —
@@ -81,7 +87,7 @@ describe("content cache", () => {
 	it("invalidates when localsConvention changes", async () => {
 		const cache = await createCache(dir);
 		const file = write("Btn.module.scss", ".btn-primary { color: red; }\n");
-		await generateDts(file, { packageDir: dir, cache });
+		await generateStylesheetDts(file, { packageDir: dir, cache });
 
 		expect(
 			await cache.isFresh(file, {
@@ -94,7 +100,7 @@ describe("content cache", () => {
 	it("invalidates when an output file is deleted", async () => {
 		const cache = await createCache(dir);
 		const file = write("Btn.module.scss", ".btn { color: red; }\n");
-		await generateDts(file, { packageDir: dir, cache });
+		await generateStylesheetDts(file, { packageDir: dir, cache });
 
 		rmSync(`${file}.d.ts`);
 		expect(await cache.isFresh(file, { packageDir: dir })).toBe(false);
@@ -102,10 +108,10 @@ describe("content cache", () => {
 
 	it("is inert when no cache is passed", async () => {
 		const file = write("Btn.module.scss", ".btn { color: red; }\n");
-		const first = await generateDts(file, { packageDir: dir });
+		const first = await generateStylesheetDts(file, { packageDir: dir });
 		expect(first.wrote).toBe(true);
 		// No cache → it recompiles, but identical output means writeIfChanged skips.
-		const second = await generateDts(file, { packageDir: dir });
+		const second = await generateStylesheetDts(file, { packageDir: dir });
 		expect(second.wrote).toBe(false);
 	});
 });

@@ -9,7 +9,7 @@ import { createCache } from "./cache";
 import { disposeCompiler } from "./compiler";
 import { loadConfig, resolveSettings } from "./config";
 import { mapWithConcurrency } from "./concurrency";
-import { generateDts } from "./generate";
+import { generateStylesheetDts } from "./generate";
 import type { GenerateOptions } from "./options";
 import {
 	cleanOrphanDts,
@@ -176,7 +176,7 @@ async function generateOne(file: string): Promise<boolean> {
 			prelude && file.endsWith(".scss")
 				? { ...genOptions, prelude }
 				: genOptions;
-		await generateDts(file, opts);
+		await generateStylesheetDts(file, opts);
 		return true;
 	} catch (err) {
 		// The stylesheet vanished between the event/scan and the compile (deleted or

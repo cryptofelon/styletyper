@@ -62,7 +62,7 @@ export interface GenerateOptions extends CompileOptions {
 	localsConvention?: LocalsConvention;
 	/**
 	 * Optional content cache (see {@link DtsCache} / `createCache`). When set,
-	 * `generateDts` skips the compile for a stylesheet whose inputs are unchanged
+	 * `generateStylesheetDts` skips the compile for a stylesheet whose inputs are unchanged
 	 * since the last run. The caller owns its lifecycle: create once, reuse across
 	 * files, and `save()` at the end. Omit it for a pure, cache-free compile.
 	 */

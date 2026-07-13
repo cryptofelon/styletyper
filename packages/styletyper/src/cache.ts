@@ -41,9 +41,9 @@ interface CacheFile {
 
 /**
  * A loaded content cache for one package directory. Created by {@link createCache},
- * passed to `generateDts` via `GenerateOptions.cache`, and persisted with
+ * passed to `generateStylesheetDts` via `GenerateOptions.cache`, and persisted with
  * {@link DtsCache.save}. All mutation is in-memory and keyed by absolute input
- * path, so concurrent `generateDts` calls (which each own a distinct key) are
+ * path, so concurrent `generateStylesheetDts` calls (which each own a distinct key) are
  * safe; `save()` writes the whole thing once.
  */
 export interface DtsCache {
