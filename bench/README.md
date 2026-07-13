@@ -13,8 +13,9 @@ pnpm --filter styletyper-bench bench:watch-latency
 ```
 
 Requires [hyperfine](https://github.com/sharkdp/hyperfine) (`brew install
-hyperfine`). Fixtures and raw results are generated locally and gitignored; the
-tables below are a committed snapshot.
+hyperfine`). Fixtures are generated locally and gitignored; results
+(`bench/results/`) are committed as the snapshot of record, and the tables
+below mirror them.
 
 ## Methodology
 
@@ -66,17 +67,17 @@ understate honestly:
 
 <!-- RESULTS:BEGIN — snapshot of results/RESULTS.md + results/WATCH.md from the run described below. Regenerate with the commands above. -->
 
-Snapshot: 2026-07-07.
+Snapshot: 2026-07-11.
 
 - Machine: Apple Silicon (arm64), macOS — generic descriptor by design
 - Node: v24.4.1, hyperfine: 1.20.0
 - Methodology: hyperfine, 1 warmup + ≥5 measured runs per cell (7 for most), medians with (min–max)
 - Measured on a busy developer workstation (editor, browser, containers running) — cells are accepted by dispersion (σ/median ≤ 0.12), re-run once otherwise; per-cell σ + 1-min load recorded in results/cells.json
-- Worst accepted σ/median this run: 11.7%
+- Worst accepted σ/median this run: 11.9%
 
 ## Tool versions
 
-- styletyper `0.1.0`
+- styletyper `0.2.0`
 - happy-css-modules `5.0.2`
 - typed-scss-modules `8.1.1`
 - typed-css-modules `0.9.1`
@@ -86,46 +87,48 @@ Snapshot: 2026-07-07.
 
 | Scale | styletyper | happy-css-modules | typed-scss-modules |
 |---|---|---|---|
-| 10 files × 20 classes | 187 ms (176 ms–217 ms) | 341 ms (332 ms–385 ms) | 475 ms (452 ms–486 ms) |
-| 50 files × 20 classes | 222 ms (216 ms–260 ms) | 548 ms (543 ms–553 ms) | 639 ms (622 ms–735 ms) |
-| 200 files × 20 classes | 336 ms (323 ms–364 ms) | 1321 ms (1203 ms–1363 ms) | 1156 ms (1132 ms–1182 ms) |
-| 1000 files × 20 classes | 1019 ms (987 ms–1039 ms) | 5766 ms (5680 ms–5845 ms) | 4713 ms (4622 ms–5073 ms) |
+| 10 files × 20 classes | 214 ms (209 ms–221 ms) | 384 ms (372 ms–473 ms) | 471 ms (465 ms–476 ms) |
+| 50 files × 20 classes | 245 ms (240 ms–272 ms) | 686 ms (673 ms–726 ms) | 658 ms (645 ms–665 ms) |
+| 200 files × 20 classes | 358 ms (354 ms–367 ms) | 1767 ms (1719 ms–1896 ms) | 1234 ms (1207 ms–1273 ms) |
+| 1000 files × 20 classes | 923 ms (901 ms–1081 ms) | 8422 ms (8246 ms–8655 ms) | 4050 ms (4002 ms–4372 ms) |
+| 2000 files × 20 classes | 2306 ms (2139 ms–2843 ms) | 20672 ms (20000 ms–22598 ms) | 8272 ms (7974 ms–8940 ms) |
 
 ## SCSS — warm rerun (outputs present, nothing changed)
 
 | Scale | styletyper | happy-css-modules | typed-scss-modules |
 |---|---|---|---|
-| 10 files × 20 classes | 190 ms (183 ms–211 ms) | 117 ms (113 ms–162 ms) | 457 ms (447 ms–463 ms) |
-| 50 files × 20 classes | 234 ms (218 ms–252 ms) | 124 ms (119 ms–139 ms) | 644 ms (610 ms–649 ms) |
-| 200 files × 20 classes | 302 ms (298 ms–319 ms) | 140 ms (134 ms–196 ms) | 1498 ms (1426 ms–1666 ms) |
-| 1000 files × 20 classes | 890 ms (845 ms–947 ms) | 269 ms (258 ms–304 ms) | 4183 ms (3986 ms–4795 ms) |
+| 10 files × 20 classes | 55 ms (52 ms–62 ms) | 124 ms (119 ms–131 ms) | 461 ms (454 ms–497 ms) |
+| 50 files × 20 classes | 56 ms (54 ms–62 ms) | 133 ms (127 ms–143 ms) | 647 ms (644 ms–658 ms) |
+| 200 files × 20 classes | 63 ms (60 ms–73 ms) | 147 ms (142 ms–153 ms) | 1233 ms (1209 ms–1275 ms) |
+| 1000 files × 20 classes | 94 ms (91 ms–100 ms) | 320 ms (296 ms–344 ms) | 4215 ms (4167 ms–4841 ms) |
+| 2000 files × 20 classes | 133 ms (129 ms–142 ms) | 457 ms (435 ms–523 ms) | 8506 ms (8145 ms–8665 ms) |
 
 ## SCSS — class density, cold (200 files)
 
 | Density | styletyper | happy-css-modules | typed-scss-modules |
 |---|---|---|---|
-| 200 files × 5 classes | 311 ms (306 ms–322 ms) | 1111 ms (1066 ms–1185 ms) | 913 ms (899 ms–975 ms) |
-| 200 files × 20 classes | 336 ms (323 ms–364 ms) | 1321 ms (1203 ms–1363 ms) | 1156 ms (1132 ms–1182 ms) |
-| 200 files × 50 classes | 458 ms (450 ms–551 ms) | 2659 ms (2613 ms–2732 ms) | 2183 ms (2163 ms–2449 ms) |
+| 200 files × 5 classes | 418 ms (383 ms–498 ms) | 2038 ms (1918 ms–2312 ms) | 1028 ms (892 ms–1134 ms) |
+| 200 files × 20 classes | 358 ms (354 ms–367 ms) | 1767 ms (1719 ms–1896 ms) | 1234 ms (1207 ms–1273 ms) |
+| 200 files × 50 classes | 473 ms (462 ms–500 ms) | 3589 ms (3458 ms–3652 ms) | 2269 ms (2174 ms–2367 ms) |
 
 ## Plain CSS — cold
 
 | Set | styletyper | happy-css-modules | typed-css-modules | css-modules-kit codegen |
 |---|---|---|---|---|
-| 200 files × 20 classes | 330 ms (318 ms–404 ms) | 1179 ms (1161 ms–1305 ms) | 346 ms (333 ms–388 ms) | 377 ms (374 ms–379 ms) |
+| 200 files × 20 classes | 158 ms (154 ms–166 ms) | 1537 ms (1523 ms–1693 ms) | 357 ms (354 ms–391 ms) | 389 ms (383 ms–401 ms) |
 
 ## Plain CSS — warm rerun
 
 | Set | styletyper | happy-css-modules | typed-css-modules | css-modules-kit codegen |
 |---|---|---|---|---|
-| 200 files × 20 classes | 306 ms (298 ms–309 ms) | 158 ms (148 ms–198 ms) | 332 ms (326 ms–351 ms) | 362 ms (356 ms–385 ms) |
+| 200 files × 20 classes | 63 ms (61 ms–106 ms) | 171 ms (160 ms–189 ms) | 345 ms (340 ms–370 ms) | 374 ms (372 ms–388 ms) |
 
 ## Watch mode — single-save latency (200 files × 20 classes, median of 7 saves)
 
 | Tool | Median | All saves (ms) |
 |---|---|---|
-| styletyper | 71 ms | 71, 70, 73, 67, 71, 78, 73 |
-| happy-css-modules | 23 ms | 24, 23, 32, 22, 18, 18, 25 |
-| typed-scss-modules | 117 ms | 117, 34, 138, 132, 90, 125, 59 |
+| styletyper | 72 ms | 72, 74, 72, 69, 69, 72, 76 |
+| happy-css-modules | 15 ms | 15, 15, 10, 9, 11, 15, 15 |
+| typed-scss-modules | 100 ms | 91, 126, 71, 100, 104, 121, 82 |
 
 <!-- RESULTS:END -->

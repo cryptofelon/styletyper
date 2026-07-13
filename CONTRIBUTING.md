@@ -2,12 +2,13 @@
 
 ## Setup
 
-This is a [pnpm](https://pnpm.io) workspace (see `packageManager` in
-`package.json` for the pinned version; Node >= 20).
+This is a [pnpm](https://pnpm.io) workspace — `packages/*`, `examples/*`, and
+`bench` (see `packageManager` in `package.json` for the pinned version;
+Node >= 20).
 
 ```sh
 pnpm install
-pnpm build          # build both packages + typecheck/build the examples
+pnpm build          # build all workspace packages + typecheck/build the examples
 pnpm test           # run all tests (build first — the contract test uses the built styletyper)
 ```
 
@@ -22,8 +23,9 @@ pnpm check          # everything: build + lint + format + typecheck + test
 ```
 
 CI runs the same steps on Node 22/24, plus `publint` and
-`@arethetypeswrong/cli` against the packed tarballs, plus a Node 20 smoke job
-that installs the packed tarballs with plain npm and runs the CLI + `tsc`.
+`@arethetypeswrong/cli` on the publishable packages, plus a Node 20 smoke job
+that installs the packed styletyper tarball with plain npm and runs the
+CLI + `tsc`.
 
 ## Releasing
 

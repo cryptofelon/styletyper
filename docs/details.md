@@ -41,7 +41,7 @@ contract, pinned by
 | **TypeScript** | Any modern version; generated `.d.ts` resolve with zero config, and Go to Definition uses built-in declaration-map support. |
 | **Node** | ≥ 20. CI smoke-tests the tarball on Node 20 and runs the full toolchain on 22/24. |
 | **OS** | macOS, Linux, Windows — `sass-embedded` and `lightningcss` ship prebuilt binaries for all three. `--watch` on Linux needs kernel ≥ 5.14; one-shot runs don't. |
-| **SCSS features** | `@use`, `loadPaths`, `pkg:` URLs, cross-package npm imports. css-loader-compatible `localsConvention` (camelCase by default). |
+| **SCSS features** | `@use`, `loadPaths`, `pkg:` URLs, cross-package npm imports. css-loader-compatible `localsConvention` (`asIs` by default, so the keys always match what your bundler exports; `camelCase` follows postcss-modules' lodash rules). |
 | **Package managers** | npm, pnpm, yarn, bun — nothing package-manager-specific. |
 | **Monorepos** | Each file anchors at its nearest `package.json`; the walk never escapes the workspace root. |
 
