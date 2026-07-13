@@ -7,6 +7,10 @@ names — with every `*.module.scss` fully typed by
 The plugin takes **zero options**; everything below it needs is read from
 `vite.config.ts` itself.
 
+<p align="center">
+  <img src="./screenshot.png" width="720" alt="The running example: a featured card with the rose token accent explaining the additionalData injection, a second card demonstrating styles.cardFeatured (the camelCase alias of card--featured), and tone-mapped buttons plus an accent badge generated from the token maps">
+</p>
+
 ## The token architecture
 
 - **`src/styles/_tokens.scss`** — colors (accent `#d6337f`), a spacing scale,
