@@ -1,11 +1,13 @@
 import { defineConfig } from "tsdown";
 
-// One entry: the Next config wrapper. ESM only. tsdown auto-externalizes
-// `dependencies` (styletyper) and the `next` peer, so nothing is bundled.
+// One entry: the Next config wrapper. Dual ESM+CJS so a `require()`d
+// next.config.js works on every Node >= 20 — no ERR_REQUIRE_ESM — alongside
+// next.config.mjs. tsdown auto-externalizes `dependencies` (styletyper) and
+// the `next` peer, so nothing is bundled.
 export default defineConfig({
-	outExtensions: () => ({ js: ".js" }),
 	entry: ["src/index.ts"],
-	format: ["esm"],
+	format: ["esm", "cjs"],
+	outExtensions: (ctx) => ({ js: ctx.format === "cjs" ? ".cjs" : ".js" }),
 	platform: "node",
 	target: "node20",
 	dts: true,
