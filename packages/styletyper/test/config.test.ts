@@ -9,7 +9,7 @@ import {
 	loadConfig,
 	resolveSettings,
 } from "../src/config";
-import { generateDts } from "../src/generate";
+import { generateStylesheetDts } from "../src/generate";
 
 let dir: string;
 
@@ -170,7 +170,7 @@ describe("prelude (the --prelude-file / preludeFile feature) via the pipeline", 
 			"utf8",
 		);
 		const file = write("Btn.module.scss", ".btn { color: $brand; }\n");
-		const { classNames } = await generateDts(file, {
+		const { classNames } = await generateStylesheetDts(file, {
 			packageDir: dir,
 			prelude, // this is exactly what the CLI passes for a .scss file
 		});
@@ -182,7 +182,7 @@ describe("prelude (the --prelude-file / preludeFile feature) via the pipeline", 
 	it("rejects a prelude on non-.scss input (it is SCSS-syntax only)", async () => {
 		const file = write("Panel.module.css", ".panel { color: red; }\n");
 		await expect(
-			generateDts(file, { packageDir: dir, prelude: "$brand: #f06;\n" }),
+			generateStylesheetDts(file, { packageDir: dir, prelude: "$brand: #f06;\n" }),
 		).rejects.toThrow(/prelude.*only supported for .scss/);
 	});
 });

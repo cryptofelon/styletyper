@@ -31,7 +31,7 @@ async function writeIfChanged(file: string, content: string): Promise<boolean> {
  * resolves `import "./X.module.scss"` to `X.module.scss.d.ts` via its
  * extension-append lookup, so no `allowArbitraryExtensions` flag is needed.
  */
-export async function generateDts(
+export async function generateStylesheetDts(
 	scssPath: string,
 	opts: GenerateOptions = {},
 ): Promise<GenerateResult> {
@@ -78,3 +78,11 @@ export async function generateDts(
 
 	return { classNames, wrote: wroteDts || wroteMap };
 }
+
+/**
+ * @deprecated Renamed to {@link generateStylesheetDts} — same function, no
+ * behavior change. The old name was generic enough to import by accident from
+ * an unrelated toolchain; this alias keeps existing imports compiling (with an
+ * editor strikethrough) and will be removed before 1.0.
+ */
+export const generateDts: typeof generateStylesheetDts = generateStylesheetDts;

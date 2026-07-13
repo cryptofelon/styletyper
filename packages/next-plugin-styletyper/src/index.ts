@@ -5,7 +5,7 @@ import {
 	createCache,
 	disposeCompiler,
 	type DtsCache,
-	generateDts,
+	generateStylesheetDts,
 	type GenerateOptions,
 	hasSkippedSegment,
 	isModuleStylesheet,
@@ -192,7 +192,7 @@ async function run(
 
 async function generateOne(file: string, opts: GenerateOptions): Promise<void> {
 	try {
-		await generateDts(file, opts);
+		await generateStylesheetDts(file, opts);
 	} catch (err) {
 		// The stylesheet vanished between the event/scan and the compile (deleted
 		// or renamed) — remove its generated outputs instead of logging sass's
