@@ -1,6 +1,6 @@
 {
 	"name": "next-plugin-styletyper",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Next.js plugin that writes a per-class TypeScript declaration (.d.ts + .d.ts.map) next to every *.module.{scss,css,sass} on save (next dev) and build (next build). Runs in-process via the styletyper engine; works with webpack and Turbopack.",
 	"type": "module",
 	"license": "MIT",
