@@ -1,0 +1,21 @@
+// No token import anywhere in this file — $accent, $space-*, $radii and friends
+// arrive via Vite's `additionalData` injection (vite.config.ts). styletyper
+// replays that prelude before its own Sass compile, which is why type
+// generation sees the same globals.
+@use "sass:map";
+
+.button {
+	padding: $space-2 $space-4;
+	border: 1px solid $border;
+	border-radius: map.get($radii, "sm");
+	background: $surface;
+	color: $ink;
+	font: inherit;
+	cursor: pointer;
+
+	&--accent {
+		background: $accent;
+		border-color: $accent;
+		color: #fff;
+	}
+}

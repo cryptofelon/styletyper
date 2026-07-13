@@ -1,0 +1,11 @@
+// Deliberately never imported by any component. `vite build` still types it:
+// vite-plugin-styletyper (0.2.0+) runs an upfront pass over every
+// *.module.{scss,css,sass} under the Vite root, not just the import graph.
+// And since Vite itself never compiles this file — only styletyper does — its
+// .d.ts existing is proof the additionalData replay works: $accent below would
+// otherwise be an undefined variable.
+.upcoming-feature {
+	padding: $space-4;
+	border: 1px dashed $accent;
+	border-radius: $radius-md;
+}

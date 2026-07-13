@@ -156,6 +156,7 @@ regenerate:
 ## Examples
 
 - [`examples/vite-app`](./examples/vite-app) — Vite + vanilla TS, one-line setup.
+- [`examples/vite-react-tokens`](./examples/vite-react-tokens) — Vite + React + design tokens: `additionalData`, `loadPaths`, camelCase mirroring.
 - [`examples/nextjs-app`](./examples/nextjs-app) — Next.js App Router, one line in `next.config`.
 - [`examples/cli-only`](./examples/cli-only) — no bundler, CLI scripts only.
 
