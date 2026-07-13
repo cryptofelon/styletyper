@@ -12,8 +12,9 @@ instead — it wraps this package and wires generation into dev and build.
 Built on `sass-embedded` (Dart Sass, native binary) and
 [Lightning CSS](https://lightningcss.dev/) (Rust) — the fastest toolchain of any
 CSS-Modules typegen we've measured ([benchmarks](https://github.com/cryptofelon/styletyper#performance)).
-ESM-only. Mix `.scss`, `.css`, and `.sass` freely: the syntax is detected from
-the extension, so there's nothing to configure about which language a file is.
+Ships both ESM and CJS (the CLI itself runs as ESM). Mix `.scss`, `.css`, and
+`.sass` freely: the syntax is detected from the extension, so there's nothing to
+configure about which language a file is.
 
 ## Install
 
@@ -48,16 +49,22 @@ styletyper [dir]                         # default dir: src
   --watch, -w                            # regenerate on change
   --load-path <p>         (repeatable)   # extra SCSS loadPaths (relative to cwd)
   --cwd <dir>                            # package root (NodePackageImporter anchor)
-  --locals-convention <c>                # camelCase (default) | asIs | dashes | camelCaseOnly | dashesOnly
+  --locals-convention <c>                # asIs (default) | camelCase | dashes | camelCaseOnly | dashesOnly
   --silence-deprecations <a,b,…>         # Dart Sass deprecation ids to silence
   --prelude-file <p>                     # .scss injected before every .scss compile (like Vite's additionalData)
   --no-cache                             # force a full recompile (ignore the on-disk cache)
+  --help, -h / --version, -v
 ```
 
 Runs are cached: an unchanged re-run skips the compile and finishes in
 milliseconds. The cache lives in `node_modules/.cache/styletyper/` and is keyed
 by each stylesheet's `@use` closure (size + mtime), so editing any partial
-regenerates the modules that depend on it.
+regenerates the modules that depend on it — in `--watch` too.
+
+Stale output never lingers: typings whose stylesheet was deleted or renamed are
+removed on every run (only files matching the generated shape are touched). A
+nonexistent scan directory is a hard error — a typo'd path can't silently pass
+in CI.
 
 ```sh
 styletyper                                        # src/**/*.module.{scss,css,sass}
@@ -139,22 +146,26 @@ for (const file of await scanModuleStylesheets("src")) {
 
 Mirrors css-loader / Vite's `css.modules.localsConvention`:
 
-| Value | Keys emitted for `.size-xs` |
-|---|---|
-| `camelCase` (default) | `"size-xs"` **and** `sizeXs` |
-| `asIs` | `"size-xs"` only — no camelCase alias |
-| `dashes` | same as `camelCase` for class names |
-| `camelCaseOnly` | `sizeXs` only |
-| `dashesOnly` | `sizeXs` only |
+| Value | Keys emitted for `.size-xs` | …and for BEM `.card__title` |
+|---|---|---|
+| `asIs` (default) | `"size-xs"` only | `card__title` only |
+| `camelCase` | `"size-xs"` **and** `sizeXs` | both, alias `cardTitle` |
+| `camelCaseOnly` | `sizeXs` only | `cardTitle` only |
+| `dashes` | `"size-xs"` **and** `sizeXs` | `card__title` only (dashes camelize, underscores don't) |
+| `dashesOnly` | `sizeXs` only | `card__title` only |
 
-Non-identifier keys become quoted object members; reserved words (e.g. a
-`.switch` class) stay on the default export but aren't emitted as named exports.
+The `camelCase*` conventions follow lodash rules — exactly what postcss-modules
+(Vite) and css-loader apply at runtime, underscores included. Non-identifier
+keys become quoted object members; reserved words (e.g. a `.switch` class) stay
+on the default export but aren't emitted as named exports.
 
-**Match your bundler.** The default `camelCase` matches Vite. **Next.js** uses
-css-loader's `asIs` (original names only, no camelCasing), so set
-`localsConvention: "asIs"` there — otherwise the camelCase aliases typecheck but
-are `undefined` in Next. (The [`next-plugin-styletyper`](https://www.npmjs.com/package/next-plugin-styletyper)
-plugin defaults to `asIs` for you; see [`examples/nextjs-app`](../../examples/nextjs-app).)
+**Match your bundler.** The default `asIs` matches an *unconfigured* bundler —
+Vite with no `localsConvention` set, css-loader's default, and Next.js all
+export original class names only, so the default types are always sound. If
+your bundler is configured with a convention, set the same one here and the
+aliases become real. (The [Vite plugin](https://www.npmjs.com/package/vite-plugin-styletyper)
+reads it from your Vite config automatically; [`next-plugin-styletyper`](https://www.npmjs.com/package/next-plugin-styletyper)
+defaults to `asIs` — see [`examples/nextjs-app`](https://github.com/cryptofelon/styletyper/tree/main/examples/nextjs-app).)
 
 ## Nested / BEM selectors
 
@@ -168,10 +179,13 @@ the file.
 ## Cross-package `@use`
 
 `@use "@scope/pkg/theme/tokens"` resolves in a workspace with no extra config: a
-package-specifier importer honors the target's `exports` map, sass's
+package-specifier importer honors the target's `exports` map with the sass
+ecosystem's conditions (`sass`, `style`, then `default` — including wildcard
+subpaths and the legacy `sass`/`style` package.json fields), sass's
 `NodePackageImporter` handles `pkg:` URLs, and `loadPaths` handles bare relative
-imports. Resolution anchors at the file's nearest `package.json` (or `--cwd`) and
-never walks above the workspace root.
+imports. A specifier whose export resolves to JS is left alone (clean sass
+error, never a mystery load). Resolution anchors at the file's nearest
+`package.json` (or `--cwd`) and never walks above the workspace root.
 
 ## Notes
 

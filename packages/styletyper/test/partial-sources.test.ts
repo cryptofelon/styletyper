@@ -34,7 +34,10 @@ beforeAll(async () => {
 	writeFileSync(path.join(dir, "_theme.scss"), PARTIAL);
 	widgetPath = path.join(dir, "Widget.module.scss");
 	writeFileSync(widgetPath, WIDGET);
-	const result = await generateDts(widgetPath, { packageDir: dir });
+	const result = await generateDts(widgetPath, {
+		packageDir: dir,
+		localsConvention: "camelCase",
+	});
 	expect([...result.classNames].sort()).toEqual(["from-partial", "widget"]);
 	dts = readFileSync(`${widgetPath}.d.ts`, "utf8");
 	map = JSON.parse(readFileSync(`${widgetPath}.d.ts.map`, "utf8"));

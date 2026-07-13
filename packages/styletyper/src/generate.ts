@@ -59,7 +59,7 @@ export async function generateDts(
 	const { dts, tokens } = emitDts(
 		classNames,
 		mapFileName,
-		opts.localsConvention ?? "camelCase",
+		opts.localsConvention ?? "asIs",
 	);
 	const declMap = buildDeclarationMap(tokens, source, baseName, dtsFileName, {
 		css,

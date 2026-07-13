@@ -18,7 +18,8 @@ import type { GenerateOptions } from "./options";
 //
 // Bump when the emitted `.d.ts` / `.d.ts.map` format changes, so an old cache
 // can never mask a format upgrade. Also folded into every options fingerprint.
-const CACHE_VERSION = 1;
+// v2: default localsConvention changed to asIs; camelCase uses lodash rules.
+const CACHE_VERSION = 2;
 
 // One file loaded during a compile (the stylesheet itself + every `@use`d
 // partial), tracked so any edit to the dependency closure invalidates the entry.
@@ -78,7 +79,7 @@ function fingerprint(opts: GenerateOptions): string {
 	return hashBytes(
 		JSON.stringify({
 			v: CACHE_VERSION,
-			localsConvention: opts.localsConvention ?? "camelCase",
+			localsConvention: opts.localsConvention ?? "asIs",
 			loadPaths: opts.loadPaths ?? [],
 			silenceDeprecations: opts.silenceDeprecations ?? [],
 			prelude: opts.prelude ?? null,
@@ -167,6 +168,17 @@ export async function createCache(packageDir: string): Promise<DtsCache> {
 		},
 		async save() {
 			if (!dirty) return;
+			// Prune entries whose stylesheet is gone, so renames don't accumulate
+			// dead entries forever in a long-lived repo.
+			await Promise.all(
+				Object.keys(data.entries).map(async (input) => {
+					try {
+						await stat(input);
+					} catch {
+						delete data.entries[input];
+					}
+				}),
+			);
 			try {
 				await mkdir(path.dirname(file), { recursive: true });
 				await writeFile(file, JSON.stringify(data));

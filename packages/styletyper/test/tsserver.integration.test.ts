@@ -137,10 +137,11 @@ beforeAll(async () => {
 	writeFileSync(partialPath, PARTIAL);
 	writeFileSync(badgePath, BADGE);
 	writeFileSync(consumerPath, CONSUMER);
-	await generateDts(scssPath, { packageDir: dir });
-	await generateDts(cssPath, { packageDir: dir });
-	await generateDts(sassPath, { packageDir: dir });
-	await generateDts(badgePath, { packageDir: dir });
+	const conv = { packageDir: dir, localsConvention: "camelCase" } as const;
+	await generateDts(scssPath, conv);
+	await generateDts(cssPath, conv);
+	await generateDts(sassPath, conv);
+	await generateDts(badgePath, conv);
 	await disposeCompiler();
 
 	const require = createRequire(import.meta.url);

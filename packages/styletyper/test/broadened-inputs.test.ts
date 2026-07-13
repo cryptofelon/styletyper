@@ -77,7 +77,10 @@ describe(".module.css (plain CSS, incl. native nesting)", () => {
 	beforeAll(async () => {
 		cssPath = path.join(dir, "Panel.module.css");
 		writeFileSync(cssPath, CSS);
-		const result = await generateDts(cssPath, { packageDir: dir });
+		const result = await generateDts(cssPath, {
+			packageDir: dir,
+			localsConvention: "camelCase",
+		});
 		expect([...result.classNames].sort()).toEqual([
 			"panel",
 			"panel-header",
@@ -126,7 +129,10 @@ describe(".module.sass (indented syntax)", () => {
 	beforeAll(async () => {
 		sassPath = path.join(dir, "Chip.module.sass");
 		writeFileSync(sassPath, SASS);
-		const result = await generateDts(sassPath, { packageDir: dir });
+		const result = await generateDts(sassPath, {
+			packageDir: dir,
+			localsConvention: "camelCase",
+		});
 		expect([...result.classNames].sort()).toEqual([
 			"chip",
 			"chip-lg",

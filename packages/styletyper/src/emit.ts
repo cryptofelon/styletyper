@@ -1,8 +1,8 @@
 import {
+	camelizerFor,
 	isExportableIdentifier,
 	isValidIdentifier,
 	type LocalsConvention,
-	toCamelCase,
 } from "./options";
 
 /** A class identifier as emitted into the `.d.ts`, tagged for source mapping. */
@@ -41,17 +41,21 @@ function expandKeys(
 		entries.push({ key, origin });
 	};
 	// Match css-loader/Vite semantics:
-	//   asIs                    → original ONLY (no camelCase alias) — Next.js default
+	//   asIs                    → original ONLY (no alias) — every bundler's default
 	//   camelCase / dashes      → original + camelized (both kept)
 	//   camelCaseOnly / dashesOnly → camelized ONLY (original removed)
-	// `toCamelCase` only camelizes dash separators, so the camelized form is the
-	// same for camelCase and dashes (CSS class names only have dashes).
+	// camelCase* uses lodash rules (underscores camelize too); dashes* camelizes
+	// dash separators only — see camelizerFor.
 	const dropOriginal =
 		convention === "camelCaseOnly" || convention === "dashesOnly";
 	const addCamel = convention !== "asIs";
+	const camelize = camelizerFor(convention);
 	for (const origin of classNames) {
 		if (!dropOriginal) add(origin, origin);
-		if (addCamel) add(toCamelCase(origin), origin);
+		if (addCamel) {
+			const camel = camelize(origin);
+			if (camel) add(camel, origin);
+		}
 	}
 	return entries;
 }
@@ -93,7 +97,9 @@ export function emitDts(
 	for (const { key, origin } of keys) {
 		// Reserved words (e.g. `switch`) are valid object members but illegal as a
 		// `export const` binding — they stay reachable via the default export.
-		if (!isExportableIdentifier(key)) continue;
+		// `styles` would redeclare the internal const above (TS2451) — same escape
+		// hatch: reachable via the default export only.
+		if (!isExportableIdentifier(key) || key === "styles") continue;
 		tokens.push({
 			origin,
 			line: lines.length,

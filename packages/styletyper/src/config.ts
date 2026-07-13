@@ -29,7 +29,7 @@ export interface StyletyperConfig {
 	 * config. The scanned source dir is always a load path; these add to it.
 	 */
 	loadPaths?: string[];
-	/** Key convention to emit. Default `camelCase`. */
+	/** Key convention to emit. Default `asIs` (match an unconfigured bundler). */
 	localsConvention?: LocalsConvention;
 	/**
 	 * Dart Sass deprecation ids to silence, e.g. `["import", "global-builtin"]`.
@@ -89,7 +89,42 @@ export async function loadConfig(cwd: string): Promise<StyletyperConfig> {
 			`[styletyper] ${CONFIG_FILENAME} must \`export default\` a config object`,
 		);
 	}
+	assertConfigShape(config as Record<string, unknown>);
 	return config as StyletyperConfig;
+}
+
+// Field-type validation so a config mistake ("loadPaths: 'src/styles'") reports
+// as a clean [styletyper] error instead of a raw TypeError mid-run.
+function assertConfigShape(config: Record<string, unknown>): void {
+	const isStringArray = (v: unknown): boolean =>
+		Array.isArray(v) && v.every((s) => typeof s === "string");
+	const problems: string[] = [];
+	if (config.src !== undefined && typeof config.src !== "string") {
+		problems.push(`src must be a string`);
+	}
+	if (config.loadPaths !== undefined && !isStringArray(config.loadPaths)) {
+		problems.push(`loadPaths must be an array of strings`);
+	}
+	if (
+		config.silenceDeprecations !== undefined &&
+		!isStringArray(config.silenceDeprecations)
+	) {
+		problems.push(`silenceDeprecations must be an array of strings`);
+	}
+	if (
+		config.preludeFile !== undefined &&
+		typeof config.preludeFile !== "string"
+	) {
+		problems.push(`preludeFile must be a string`);
+	}
+	if (config.cache !== undefined && typeof config.cache !== "boolean") {
+		problems.push(`cache must be a boolean`);
+	}
+	if (problems.length > 0) {
+		throw new Error(
+			`[styletyper] invalid ${CONFIG_FILENAME}: ${problems.join("; ")}`,
+		);
+	}
 }
 
 const CONVENTIONS: readonly LocalsConvention[] = [
