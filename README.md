@@ -74,8 +74,10 @@ npx styletyper src            # one-shot
 npx styletyper src --watch    # regenerate on save
 ```
 
-That's the whole setup. `.scss`, `.css`, and `.sass` side by side, syntax
-detected per file, nothing to configure.
+`.scss`, `.css`, and `.sass` side by side, syntax detected per file. Zero
+required config — your bundler's config *is* the config
+([how that works](./docs/details.md#zero-required-config-how-it-reads-yours)).
+Options exist when you need them.
 
 ## Why this one
 
