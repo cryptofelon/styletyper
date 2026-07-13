@@ -133,15 +133,16 @@ plugins' job; the CLI's job is to behave identically everywhere.
 ## Programmatic API
 
 ```ts
-import { generateDts, scanModuleStylesheets } from "styletyper";
+import { generateStylesheetDts, scanModuleStylesheets } from "styletyper";
 
 for (const file of await scanModuleStylesheets("src")) {
-  await generateDts(file, { packageDir: process.cwd() });
+  await generateStylesheetDts(file, { packageDir: process.cwd() });
 }
 ```
 
-- `generateDts(path, opts)` — compile one stylesheet and write its `.d.ts` +
-  `.d.ts.map` (skips writing when unchanged, so watchers don't loop).
+- `generateStylesheetDts(path, opts)` — compile one stylesheet and write its
+  `.d.ts` + `.d.ts.map` (skips writing when unchanged, so watchers don't loop).
+  A deprecated `generateDts` alias remains until 1.0.
 - `scanModuleStylesheets(dir)` — recursively collect `*.module.{scss,css,sass}`
   (skips `node_modules` / build dirs).
 - `extractClasses(path, source, opts)` — the raw pipeline: class names, compiled
