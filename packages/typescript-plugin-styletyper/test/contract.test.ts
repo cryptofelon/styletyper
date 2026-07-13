@@ -43,7 +43,10 @@ beforeAll(async () => {
 	scssPath = path.join(dir, "Badge.module.scss");
 	dtsPath = `${scssPath}.d.ts`;
 	writeFileSync(scssPath, SCSS);
-	const result = await generateDts(scssPath, { packageDir: dir });
+	const result = await generateDts(scssPath, {
+		packageDir: dir,
+		localsConvention: "camelCase",
+	});
 	expect([...result.classNames].sort()).toEqual([
 		"badge",
 		"badge-lg",

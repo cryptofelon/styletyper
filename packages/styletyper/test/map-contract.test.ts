@@ -43,7 +43,10 @@ beforeAll(async () => {
 	dir = mkdtempSync(path.join(tmpdir(), "styletyper-map-contract-"));
 	scssPath = path.join(dir, "Badge.module.scss");
 	writeFileSync(scssPath, SCSS);
-	await generateDts(scssPath, { packageDir: dir });
+	await generateDts(scssPath, {
+		packageDir: dir,
+		localsConvention: "camelCase",
+	});
 	dtsText = readFileSync(`${scssPath}.d.ts`, "utf8");
 	map = JSON.parse(readFileSync(`${scssPath}.d.ts.map`, "utf8"));
 });

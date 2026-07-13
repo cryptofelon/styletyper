@@ -1,5 +1,5 @@
 import type { Dirent } from "node:fs";
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readdir, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
 
 // Deps + build outputs — never a source of authored modules, and a guard against
@@ -20,6 +20,76 @@ export const MODULE_SUFFIXES = [
 /** Is `fileName` a CSS-module stylesheet this package generates typings for? */
 export function isModuleStylesheet(fileName: string): boolean {
 	return MODULE_SUFFIXES.some((suffix) => fileName.endsWith(suffix));
+}
+
+/**
+ * Does any segment of `relPath` land in a directory the scanner skips
+ * (node_modules / build output)? Watchers use this so a recursive watch applies
+ * the same exclusions as {@link scanModuleStylesheets}.
+ */
+export function hasSkippedSegment(relPath: string): boolean {
+	return relPath.split(/[\\/]/).some((segment) => SKIP_DIRS.has(segment));
+}
+
+// First line of every .d.ts this tool emits — the safety check before deleting
+// a file as "ours". A hand-written declaration that doesn't match is left alone.
+const GENERATED_SIGNATURE = "declare const styles: {";
+
+/**
+ * Delete the generated `<source>.d.ts` + `<source>.d.ts.map` for a stylesheet
+ * that no longer exists. Only removes a `.d.ts` that matches the generated
+ * shape; returns true if anything was deleted.
+ */
+export async function removeGeneratedOutputs(
+	sourcePath: string,
+): Promise<boolean> {
+	const dtsPath = `${sourcePath}.d.ts`;
+	try {
+		const head = await readFile(dtsPath, "utf8");
+		if (!head.startsWith(GENERATED_SIGNATURE)) return false;
+	} catch {
+		return false; // no .d.ts (or unreadable) — nothing to clean
+	}
+	await rm(dtsPath, { force: true });
+	await rm(`${dtsPath}.map`, { force: true });
+	return true;
+}
+
+/**
+ * Sweep `dir` for orphaned generated typings — `X.module.scss.d.ts` (+ map)
+ * whose `X.module.scss` has been deleted or renamed — and remove them, so
+ * imports of dead stylesheets fail the typecheck instead of silently passing.
+ * Returns the source paths whose outputs were removed.
+ */
+export async function cleanOrphanDts(dir: string): Promise<string[]> {
+	const removed: string[] = [];
+	const walk = async (current: string): Promise<void> => {
+		let entries: Dirent[];
+		try {
+			entries = await readdir(current, { withFileTypes: true });
+		} catch {
+			return;
+		}
+		await Promise.all(
+			entries.map(async (entry) => {
+				const full = path.join(current, entry.name);
+				if (entry.isDirectory()) {
+					if (!SKIP_DIRS.has(entry.name)) await walk(full);
+					return;
+				}
+				if (!entry.name.endsWith(".d.ts")) return;
+				const source = full.slice(0, -".d.ts".length);
+				if (!isModuleStylesheet(source)) return;
+				try {
+					await stat(source);
+				} catch {
+					if (await removeGeneratedOutputs(source)) removed.push(source);
+				}
+			}),
+		);
+	};
+	await walk(dir);
+	return removed;
 }
 
 /**
@@ -62,10 +132,17 @@ export async function nearestPackageDir(
 	const boundary = stopAt ? path.resolve(stopAt) : undefined;
 	let dir = path.dirname(path.resolve(from));
 	for (;;) {
-		// Stop before stepping above (or outside) the workspace root.
+		// Stop before stepping above (or outside) the workspace root. (`..` and
+		// `../…` only — a sibling literally named `..foo` must not match.)
 		if (boundary) {
 			const rel = path.relative(boundary, dir);
-			if (rel.startsWith("..") || path.isAbsolute(rel)) return undefined;
+			if (
+				rel === ".." ||
+				rel.startsWith(`..${path.sep}`) ||
+				path.isAbsolute(rel)
+			) {
+				return undefined;
+			}
 		}
 		try {
 			await stat(path.join(dir, "package.json"));

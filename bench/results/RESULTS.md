@@ -8,7 +8,7 @@
 
 ## Tool versions
 
-- styletyper `0.1.0`
+- styletyper `0.2.0`
 - happy-css-modules `5.0.2`
 - typed-scss-modules `8.1.1`
 - typed-css-modules `0.9.1`

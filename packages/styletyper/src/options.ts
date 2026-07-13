@@ -5,16 +5,20 @@ import type { DtsCache } from "./cache";
  * How runtime class keys are exposed, mirroring css-loader / Vite's
  * `css.modules.localsConvention`:
  *  - `asIs`           → only the original key (`"size-xs"`), exactly as authored;
- *                       no camelCase alias. This is css-loader's own default and
- *                       what **Next.js** exports at runtime — set it for Next so
- *                       the emitted keys match Next's runtime exactly.
- *  - `camelCase`      → original (`"size-xs"`) **and** camelCased (`sizeXs`). Vite's
- *                       default; both keys exist at runtime, so we type both.
- *  - `dashes`         → same as `camelCase` for class names (only dash separators
- *                       are camelized, and that's all CSS class names have).
+ *                       no camelCase alias. This is what an UNCONFIGURED bundler
+ *                       exports at runtime — css-loader's default, Vite's default
+ *                       (its `localsConvention` is `undefined` = no transform),
+ *                       and Next.js — so it's our default too: the emitted keys
+ *                       always match the runtime.
+ *  - `camelCase`      → original (`"size-xs"`) **and** camelCased (`sizeXs`), for
+ *                       bundlers configured with `localsConvention: "camelCase"`.
+ *                       Camelization follows lodash rules (what postcss-modules
+ *                       and css-loader use): dashes AND underscores are separators,
+ *                       so BEM `card__title` → `cardTitle`.
+ *  - `dashes`         → original + camelized, but ONLY dash separators camelize
+ *                       (css-loader's `dashesCamelCase`): `card__title` stays.
  *  - `camelCaseOnly`  → only the camelCased key (`sizeXs`); the original is removed.
- *  - `dashesOnly`     → only the camelCased key too (dashes camelized, original
- *                       removed) — NOT the original.
+ *  - `dashesOnly`     → only the dash-camelized key; the original is removed.
  */
 export type LocalsConvention =
 	| "asIs"
@@ -49,7 +53,12 @@ export interface CompileOptions {
 }
 
 export interface GenerateOptions extends CompileOptions {
-	/** Key convention to emit. Defaults to `camelCase` (both keys). */
+	/**
+	 * Key convention to emit. Defaults to `asIs` — the only convention that is
+	 * correct against an unconfigured bundler (Vite, css-loader, and Next all
+	 * export original keys only by default). Set it to match whatever
+	 * `localsConvention` your bundler is configured with.
+	 */
 	localsConvention?: LocalsConvention;
 	/**
 	 * Optional content cache (see {@link DtsCache} / `createCache`). When set,
@@ -61,13 +70,52 @@ export interface GenerateOptions extends CompileOptions {
 }
 
 /**
- * `size-xs` → `sizeXs` (css-loader's camelCase rule). The result is NOT guaranteed
- * to be a valid identifier (e.g. a leading-digit class `2-col` → `2Col`); callers
- * gate the output through {@link isExportableIdentifier} before emitting it as a
- * named export, falling back to a quoted object key otherwise.
+ * css-loader's `dashesCamelCase` — used for the `dashes`/`dashesOnly` conventions.
+ * ONLY dash separators camelize (`size-xs` → `sizeXs`; `card__title` unchanged).
+ * The result is NOT guaranteed to be a valid identifier (a leading-digit class
+ * `2-col` → `2Col`); callers gate through {@link isExportableIdentifier} before
+ * emitting it as a named export, falling back to a quoted object key otherwise.
  */
-export function toCamelCase(s: string): string {
-	return s.replace(/-+([a-zA-Z0-9])/g, (_, c: string) => c.toUpperCase());
+export function dashesCamelCase(s: string): string {
+	return s.replace(/-+(\w)/g, (_, c: string) => c.toUpperCase());
+}
+
+// Word splitter approximating lodash's `words()` for class-name input: runs of
+// letters (split at lower→Upper and ACRONYMMore boundaries) and runs of digits.
+// Separators (dashes, underscores, anything else) are dropped.
+const WORDS_RE = /[A-Z]{2,}(?=[A-Z][a-z]|\b|$)|[A-Z]?[a-z]+|[A-Z]+|[0-9]+/g;
+
+/**
+ * lodash-style camelCase — what postcss-modules (Vite) and css-loader actually
+ * apply for the `camelCase`/`camelCaseOnly` conventions. Unlike
+ * {@link dashesCamelCase}, underscores are separators too (`card__title` →
+ * `cardTitle`), a leading capital lowercases (`MyClass` → `myClass`), and
+ * accents are stripped (`café` → `cafe`) — the types must mirror the exact keys
+ * the bundler exports at runtime.
+ */
+export function lodashCamelCase(s: string): string {
+	// NFD + strip combining marks ≈ lodash `deburr` for Latin input.
+	const words = s
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
+		.match(WORDS_RE);
+	if (!words) return "";
+	return words
+		.map((w, i) =>
+			i === 0
+				? w.toLowerCase()
+				: w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(),
+		)
+		.join("");
+}
+
+/** The camelizer a given convention uses (see {@link LocalsConvention}). */
+export function camelizerFor(
+	convention: LocalsConvention,
+): (s: string) => string {
+	return convention === "dashes" || convention === "dashesOnly"
+		? dashesCamelCase
+		: lodashCamelCase;
 }
 
 /** Identifier-shaped key (can be an unquoted object member). */

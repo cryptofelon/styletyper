@@ -30,6 +30,28 @@ CSS-module class names. The `.d.ts` + `.d.ts.map` pair is a stable file
 contract, pinned by
 [`map-contract.test.ts`](../packages/styletyper/test/map-contract.test.ts).
 
+## Zero required config (how it reads yours)
+
+There are no styletyper settings to duplicate — each entry point aligns itself
+with the configuration your project already has:
+
+- **Vite plugin** — reads what it needs from the resolved Vite config:
+  `css.preprocessorOptions.scss.loadPaths` for bare `@use "theme/…"` imports;
+  `css.preprocessorOptions.scss.additionalData`, replayed as the compile
+  prelude so globals injected there exist during type generation too; and
+  `css.modules.localsConvention`, mirrored exactly so the emitted keys are the
+  keys Vite exports at runtime. With no Vite config at all, keys are original
+  class names only — Vite's own default.
+- **Next plugin** — auto-detects the project layout (`app/`, then `src/`, then
+  `pages/`) and defaults to the `asIs` key convention, which is what Next's
+  CSS Modules export at runtime.
+- **CLI / API** — scans `src/` with original-name keys by default; the
+  optional [`styletyper.config.mjs`](../packages/styletyper#config-file-optional)
+  holds anything persistent (load paths, a prelude, a key convention).
+
+Everything above is overridable — plugin options and CLI flags win over what's
+read or detected. The defaults are just chosen so you rarely need to.
+
 ## Compatibility
 
 | | |
@@ -41,7 +63,7 @@ contract, pinned by
 | **TypeScript** | Any modern version; generated `.d.ts` resolve with zero config, and Go to Definition uses built-in declaration-map support. |
 | **Node** | ≥ 20. CI smoke-tests the tarball on Node 20 and runs the full toolchain on 22/24. |
 | **OS** | macOS, Linux, Windows — `sass-embedded` and `lightningcss` ship prebuilt binaries for all three. `--watch` on Linux needs kernel ≥ 5.14; one-shot runs don't. |
-| **SCSS features** | `@use`, `loadPaths`, `pkg:` URLs, cross-package npm imports. css-loader-compatible `localsConvention` (camelCase by default). |
+| **SCSS features** | `@use`, `loadPaths`, `pkg:` URLs, cross-package npm imports. css-loader-compatible `localsConvention` (`asIs` by default, so the keys always match what your bundler exports; `camelCase` follows postcss-modules' lodash rules). |
 | **Package managers** | npm, pnpm, yarn, bun — nothing package-manager-specific. |
 | **Monorepos** | Each file anchors at its nearest `package.json`; the walk never escapes the workspace root. |
 

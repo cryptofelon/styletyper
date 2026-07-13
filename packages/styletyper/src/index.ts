@@ -6,17 +6,25 @@ export type { GenerateResult } from "./generate";
 export { extractClasses } from "./extract";
 export type { ExtractResult } from "./extract";
 export {
+	cleanOrphanDts,
 	findWorkspaceRoot,
+	hasSkippedSegment,
 	isModuleStylesheet,
 	MODULE_SUFFIXES,
 	nearestPackageDir,
+	removeGeneratedOutputs,
 	scanModuleStylesheets,
 } from "./scan";
 export { disposeCompiler } from "./compiler";
 export { createCache } from "./cache";
 export type { DtsCache } from "./cache";
-export { CONFIG_FILENAME, defineConfig, loadConfig } from "./config";
-export type { StyletyperConfig } from "./config";
+export {
+	CONFIG_FILENAME,
+	defineConfig,
+	loadConfig,
+	resolveSettings,
+} from "./config";
+export type { CliFlags, ResolvedSettings, StyletyperConfig } from "./config";
 export type {
 	CompileOptions,
 	GenerateOptions,

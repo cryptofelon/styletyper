@@ -11,6 +11,7 @@ configure in your editor or tsconfig).
 | Path | What it shows |
 |---|---|
 | `package.json` | `gen` (one-shot) and `gen:watch` (regenerate on save) scripts. |
+| `styletyper.config.mjs` | Persistent defaults — here, camelCase aliases (`styles.cardFeatured`) to match a bundler configured that way. |
 | `src/Card.module.scss` | The source stylesheet, with a nested `&__title` / `&--featured`. |
 | `src/Card.module.scss.d.ts` (+ `.d.ts.map`) | The generated output, **committed here only so it's visible on GitHub** — a real project would gitignore it and regenerate on build (see below). |
 | `src/index.ts` | A typed `import styles from "./Card.module.scss"` — autocomplete on `styles.card`, a compile error on a typo. |
@@ -23,13 +24,15 @@ pnpm --filter example-cli-only gen         # regenerate the typings
 pnpm --filter example-cli-only typecheck   # tsc sees the .module.scss import fully typed
 ```
 
-## Optional: a config file
+## The config file (optional)
 
-This example passes a bare `styletyper src`, so it needs no config. If you reach
-for persistent options — extra `@use` load paths, a shared SCSS prelude, a
-`localsConvention` — drop a [`styletyper.config.mjs`](../../packages/styletyper#config-file-optional)
-in the project root and every `styletyper` invocation picks it up (CLI flags
-still override it). Most projects never need it.
+This example keeps its one setting in a
+[`styletyper.config.mjs`](../../packages/styletyper#config-file-optional):
+`localsConvention: "camelCase"`, so `styles.cardFeatured` is typed for the
+nested `&--featured`. Every `styletyper` invocation picks the file up and CLI
+flags still override it. The default (no config at all) types original class
+names only — the sound choice for an unconfigured bundler; most projects never
+need the file.
 
 ## Don't commit the generated files
 

@@ -9,9 +9,10 @@ import { disposeCompiler } from "../src/compiler";
 import { emitDts } from "../src/emit";
 import { generateDts } from "../src/generate";
 import {
+	dashesCamelCase,
 	isExportableIdentifier,
 	isValidIdentifier,
-	toCamelCase,
+	lodashCamelCase,
 } from "../src/options";
 import { buildDeclarationMap } from "../src/sourcemap";
 
@@ -27,10 +28,20 @@ afterAll(async () => {
 });
 
 describe("helpers", () => {
-	it("toCamelCase", () => {
-		expect(toCamelCase("size-sm")).toBe("sizeSm");
-		expect(toCamelCase("a-b-c")).toBe("aBC");
-		expect(toCamelCase("plain")).toBe("plain");
+	it("dashesCamelCase — dashes only (css-loader's `dashes` rule)", () => {
+		expect(dashesCamelCase("size-sm")).toBe("sizeSm");
+		expect(dashesCamelCase("a-b-c")).toBe("aBC");
+		expect(dashesCamelCase("plain")).toBe("plain");
+		expect(dashesCamelCase("card__title")).toBe("card__title"); // untouched
+	});
+	it("lodashCamelCase — matches postcss-modules/css-loader camelCase", () => {
+		expect(lodashCamelCase("size-sm")).toBe("sizeSm");
+		expect(lodashCamelCase("card__title")).toBe("cardTitle"); // BEM underscores
+		expect(lodashCamelCase("with_underscore")).toBe("withUnderscore");
+		expect(lodashCamelCase("MyClass")).toBe("myClass"); // leading cap lowers
+		expect(lodashCamelCase("2-col")).toBe("2Col"); // digits are words
+		expect(lodashCamelCase("café")).toBe("cafe"); // deburr, like lodash
+		expect(lodashCamelCase("plain")).toBe("plain");
 	});
 	it("isValidIdentifier / isExportableIdentifier", () => {
 		expect(isValidIdentifier("sample")).toBe(true);
@@ -96,11 +107,28 @@ describe("emitDts localsConvention", () => {
 		expect(dts).not.toContain('"size-sm"'); // original removed — matches Vite
 		expect(dts).toContain("export const sizeSm: string;");
 	});
+	it("camelCase camelizes underscores (lodash rules); dashes does not", () => {
+		const camel = emitDts(["card__title"], "X.d.ts.map", "camelCaseOnly").dts;
+		expect(camel).toContain("readonly cardTitle: string;");
+		expect(camel).not.toContain("card__title");
+		const dashes = emitDts(["card__title"], "X.d.ts.map", "dashesOnly").dts;
+		expect(dashes).toContain("readonly card__title: string;");
+		expect(dashes).not.toContain("cardTitle");
+	});
+	it("a class named `styles` never becomes a named export (TS2451 collision)", () => {
+		const { dts } = emitDts(["styles", "other"], "X.d.ts.map", "asIs");
+		expect(dts).toContain("readonly styles: string;"); // default export member
+		expect(dts).toContain("export const other: string;");
+		expect(dts).not.toContain("export const styles: string;");
+	});
 });
 
 describe("generateDts (pipeline: sass-embedded → Lightning CSS → emit)", () => {
 	it("compiles a .module.scss and writes a correct .d.ts + .d.ts.map", async () => {
-		const result = await generateDts(fixture, { packageDir: dir });
+		const result = await generateDts(fixture, {
+			packageDir: dir,
+			localsConvention: "camelCase",
+		});
 		expect([...result.classNames].sort()).toEqual([
 			"sample",
 			"size-sm",
