@@ -1,0 +1,19 @@
+// Injection-only module: no @use at all. $tones, $space-* and $radius-full all
+// come from the additionalData prelude (vite.config.ts). One class per tone is
+// generated from the $tones map — add a tone to _tokens.scss and both the
+// runtime classes and the generated .d.ts grow with it.
+.badge {
+	display: inline-block;
+	padding: $space-1 $space-2;
+	border-radius: $radius-full;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+@each $tone, $color in $tones {
+	.badge--#{$tone} {
+		background: rgba($color, 0.12);
+		color: $color;
+	}
+}

@@ -1,0 +1,37 @@
+// Design tokens — the single source of truth for the app's look. Vite injects
+// this file into every .scss compile via `additionalData` (vite.config.ts), so
+// no component module ever writes `@use "tokens"` — and styletyper replays the
+// same injection during type generation, so the modules compile there too.
+
+// Color
+$accent: #d6337f;
+$ink: #1a1a2e;
+$ink-muted: #5c5c70;
+$surface: #ffffff;
+$surface-muted: #f6f6f9;
+$border: #e2e2ea;
+
+// Tone map — looped with @each in Badge.module.scss to generate one class per
+// tone, so adding a tone here grows the Badge API (and its generated types).
+$tones: (
+	"info": #2563eb,
+	"success": #16a34a,
+	"accent": $accent,
+);
+
+// Spacing scale
+$space-1: 4px;
+$space-2: 8px;
+$space-3: 12px;
+$space-4: 16px;
+$space-6: 24px;
+
+// Radii — plain vars plus a map, for direct use and `map.get` lookups.
+$radius-sm: 6px;
+$radius-md: 10px;
+$radius-full: 999px;
+$radii: (
+	"sm": $radius-sm,
+	"md": $radius-md,
+	"full": $radius-full,
+);

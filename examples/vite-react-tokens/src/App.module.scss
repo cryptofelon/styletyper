@@ -1,0 +1,15 @@
+// Page layout, injection-only: spacing tokens with no import in sight —
+// additionalData (vite.config.ts) provides them.
+.page {
+	display: grid;
+	gap: $space-4;
+	max-width: 560px;
+	margin: 0 auto;
+	padding: $space-6;
+}
+
+.actions {
+	display: flex;
+	gap: $space-2;
+	align-items: center;
+}

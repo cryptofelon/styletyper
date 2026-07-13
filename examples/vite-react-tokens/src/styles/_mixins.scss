@@ -1,0 +1,23 @@
+// Shared mixins. NOT injected — stylesheets opt in with an explicit
+// `@use "mixins" as m;` (the bare specifier resolves via the loadPaths entry
+// in vite.config.ts). Vite's additionalData only touches the stylesheets it
+// compiles directly, never partials like this one, so the tokens are pulled
+// in here explicitly.
+@use "tokens" as *;
+
+// Consistent keyboard-focus treatment, tinted with the accent token.
+@mixin focus-ring {
+	outline: none;
+
+	&:focus-visible {
+		outline: 2px solid $accent;
+		outline-offset: 2px;
+	}
+}
+
+// An elevated panel: surface color, hairline border, rounded corners.
+@mixin surface($radius: $radius-md) {
+	background: $surface;
+	border: 1px solid $border;
+	border-radius: $radius;
+}

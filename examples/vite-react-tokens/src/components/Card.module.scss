@@ -1,0 +1,40 @@
+// Explicit `@use` and the injected prelude coexist: Vite prepends
+// `@use "tokens" as *;` (additionalData), then this file's own
+// `@use "mixins" as m;` follows — the bare "mixins" specifier resolves via the
+// loadPaths entry in vite.config.ts, in Vite's compile AND styletyper's.
+@use "mixins" as m;
+
+// BEM-ish names on purpose: the generated Card.module.scss.d.ts keeps the
+// original keys ("card--featured", "card__title") AND adds camelCase aliases
+// (cardFeatured, cardTitle — underscores camelize too, styletyper 0.3.0+)
+// because vite.config.ts sets localsConvention: "camelCase".
+.card {
+	@include m.surface;
+	display: grid;
+	gap: $space-2;
+	padding: $space-4;
+
+	&--featured {
+		border-color: $accent;
+		box-shadow: 0 1px 8px rgba($accent, 0.25);
+	}
+
+	&__title {
+		margin: 0;
+		font-size: 16px;
+		color: $ink;
+	}
+
+	&__body {
+		margin: 0;
+		color: $ink-muted;
+	}
+
+	&__link {
+		@include m.focus-ring;
+		justify-self: start;
+		color: $accent;
+		font-weight: 600;
+		text-decoration: none;
+	}
+}
