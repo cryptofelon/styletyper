@@ -1,5 +1,14 @@
 # vite-plugin-styletyper
 
+## 0.2.1
+
+### Patch Changes
+
+- c4d9f51: docs: README polish + cross-references
+- Updated dependencies [c4d9f51]
+- Updated dependencies [6390d7b]
+  - styletyper@0.4.0
+
 ## 0.2.0
 
 ### Minor Changes

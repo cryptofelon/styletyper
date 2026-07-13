@@ -1,5 +1,15 @@
 # styletyper
 
+## 0.4.0
+
+### Minor Changes
+
+- 6390d7b: Rename `generateDts` → `generateStylesheetDts`. The old name was generic enough to import by accident from an unrelated toolchain; the new one matches the `scanModuleStylesheets` / `isModuleStylesheet` family. `generateDts` remains as a `@deprecated` alias (same function, editor strikethrough) and will be removed before 1.0.
+
+### Patch Changes
+
+- c4d9f51: docs: README polish + cross-references
+
 ## 0.3.0
 
 ### Minor Changes
