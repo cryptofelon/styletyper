@@ -90,7 +90,7 @@ Options exist when you need them.
   [How that works →](./docs/details.md#zero-required-config-how-it-reads-yours)
 - **Fastest in its class.** Native Dart Sass + Lightning CSS (Rust) and a
   persistent cache: 1,000 stylesheets cold in under a second, unchanged
-  re-runs in ~90 ms. [Numbers →](#performance)
+  re-runs in ~95 ms. [Numbers →](#performance)
 - **Nothing goes stale.** Types regenerate on save, and when a stylesheet is
   deleted its types are cleaned up too — a dead import fails the build instead
   of lingering green.

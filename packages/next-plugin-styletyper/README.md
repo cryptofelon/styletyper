@@ -95,8 +95,8 @@ function — both are passed through unchanged.
 - **`asIs` is deliberate.** Next's CSS Modules export original class names, not
   camelCased ones. With the default `asIs`, `styles["button--primary"]` is typed
   and real; there's no `styles.buttonPrimary` alias that would typecheck but be
-  `undefined` at runtime. (The Vite plugin defaults to `camelCase`, matching
-  Vite.)
+  `undefined` at runtime. (The Vite plugin defaults to `asIs` too — it emits
+  aliases only when your Vite config sets a `localsConvention`.)
 - **Partial edits propagate.** In `next dev`, saving a non-module stylesheet
   (`_mixins.scss`, a theme file) rechecks every module; the content cache skips
   the unaffected ones, so it stays fast.
@@ -117,4 +117,4 @@ covers Vite.
 
 ## License
 
-[MIT](https://github.com/cryptofelon/styletyper/blob/main/LICENSE)
+[MIT](https://github.com/cryptofelon/styletyper/blob/main/packages/next-plugin-styletyper/LICENSE)
