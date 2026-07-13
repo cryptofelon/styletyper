@@ -17,6 +17,10 @@
 **Typed CSS Modules, zero effort.** Save a stylesheet — the types are already
 there.
 
+<p align="center">
+  <img src="./docs/assets/demo.svg" width="720" alt="Animated demo: SCSS class names autocomplete in a TSX file; a typo gets a red squiggle with a TypeScript error; F12 jumps to the .button rule in the .scss; then a brand-new Card.module.scss is saved with the watcher running and its types appear instantly — styles.cardWide autocompletes with no codegen step">
+</p>
+
 Class names autocomplete. A typo'd or deleted class is a compile-time error.
 **F12 jumps from `styles.button` straight to the `.button` rule** — in any
 tsserver editor, no editor plugin, no config. And it's the **fastest
@@ -31,10 +35,6 @@ styles.primary; // ✅ every class, typed
 styles.buton;   // ❌ compile-time error: did you mean 'button'?
 // F12 on styles.button → the .button { … } rule in the stylesheet
 ```
-
-<p align="center">
-  <img src="./docs/assets/demo.svg" width="720" alt="Animated demo: autocomplete of SCSS class names; a typo gets a red squiggle with a TypeScript error; F12 jumps to the .button rule in the .scss file">
-</p>
 
 ## Quick start
 
@@ -79,11 +79,15 @@ required config — your bundler's config *is* the config
 ([how that works](./docs/details.md#zero-required-config-how-it-reads-yours)).
 Options exist when you need them.
 
-## Why this one
+## What you get
 
-- **The types never lie.** Keys are emitted exactly as your bundler exports
+- **Types that never lie.** Keys are emitted exactly as your bundler exports
   them at runtime — original names by default, camelCase aliases only when
   your config actually produces them. If it typechecks, it exists.
+- **Configured by the config you already have.** The Vite plugin reads
+  `localsConvention`, `additionalData`, and load paths straight out of your
+  Vite config; the Next plugin auto-detects `app/`, `src/`, or `pages/`.
+  [How that works →](./docs/details.md#zero-required-config-how-it-reads-yours)
 - **Fastest in its class.** Native Dart Sass + Lightning CSS (Rust) and a
   persistent cache: 1,000 stylesheets cold in under a second, unchanged
   re-runs in ~90 ms. [Numbers →](#performance)
@@ -94,19 +98,13 @@ Options exist when you need them.
   Definition on the selector itself; tsserver follows them natively.
   [How →](./docs/details.md#how-go-to-definition-works-no-editor-plugin)
 
-Here it is end to end — a new stylesheet is saved and its types just appear:
-
-<p align="center">
-  <img src="./docs/assets/autogen-demo.svg" width="720" alt="Animated demo: with a watcher running, saving a new Card.module.scss instantly generates Card.module.scss.d.ts, and styles.card autocompletes in Card.tsx — no codegen command was run">
-</p>
-
 ## Performance
 
 Measured with the committed [benchmark harness](./bench) — hyperfine medians on
 Apple Silicon, realistic BEM fixtures. Full tables and methodology in
 [`bench/README.md`](./bench/README.md).
 
-**SCSS, cold (fresh generation):**
+**SCSS — cold (fresh generation):**
 
 | Files | styletyper | happy-css-modules | typed-scss-modules |
 |---|---|---|---|
@@ -114,11 +112,20 @@ Apple Silicon, realistic BEM fixtures. Full tables and methodology in
 | 1,000 | **923 ms** | 8,422 ms | 4,050 ms |
 | 2,000 | **2,306 ms** | 20,672 ms | 8,272 ms |
 
-**Unchanged re-run** (the cache skips the compile) — 1,000 files: **94 ms** vs
-happy-css-modules 320 ms vs typed-scss-modules 4,215 ms.
+**SCSS — unchanged re-run (the cache skips the compile):**
 
-**Plain CSS** (200 files) — cold **158 ms** vs typed-css-modules 357 ms vs
-css-modules-kit 389 ms; warm **63 ms** vs 345 ms vs 374 ms.
+| Files | styletyper | happy-css-modules | typed-scss-modules |
+|---|---|---|---|
+| 200 | **63 ms** | 147 ms | 1,233 ms |
+| 1,000 | **94 ms** | 320 ms | 4,215 ms |
+| 2,000 | **133 ms** | 457 ms | 8,506 ms |
+
+**Plain CSS — 200 files:**
+
+| | styletyper | happy-css-modules | typed-css-modules | css-modules-kit |
+|---|---|---|---|---|
+| Cold | **158 ms** | 1,537 ms | 357 ms | 389 ms |
+| Warm | **63 ms** | 171 ms | 345 ms | 374 ms |
 
 Against [typed-scss-modules](https://github.com/skovy/typed-scss-modules),
 [happy-css-modules](https://github.com/mizdra/happy-css-modules),
@@ -145,7 +152,6 @@ regenerate:
 | [`vite-plugin-styletyper`](./packages/vite-plugin-styletyper) | The Vite plugin. The front door for Vite apps. |
 | [`next-plugin-styletyper`](./packages/next-plugin-styletyper) | The Next.js plugin — in-process, webpack + Turbopack. |
 | [`styletyper`](./packages/styletyper) | The engine: CLI + programmatic API. Powers both plugins. |
-| [`typescript-plugin-styletyper`](./packages/typescript-plugin-styletyper) | Retired (private, unpublished): tsserver follows the maps natively, so it wasn't needed. |
 
 ## Examples
 
