@@ -117,6 +117,16 @@ The `preludeFile` is SCSS-syntax, so it's applied to `.scss` files only; `.css`
 and `.sass` in the same project compile without it. Programmatic callers can load
 the same file with `loadConfig(cwd)` and merge it with `resolveSettings`.
 
+**Coming from a bundler-injected prelude?** If your build injects globals via
+Vite's `css.preprocessorOptions.scss.additionalData` (or an equivalent) and
+your module stylesheets *use* those globals, mirror the injection here with
+`preludeFile` / `--prelude-file` — the CLI is deliberately bundler-agnostic
+and never reads another tool's config, so it won't inherit the injection on
+its own. On Vite itself, prefer
+[`vite-plugin-styletyper`](https://www.npmjs.com/package/vite-plugin-styletyper),
+which replays `additionalData` automatically: environment inheritance is the
+plugins' job; the CLI's job is to behave identically everywhere.
+
 ## Programmatic API
 
 ```ts
