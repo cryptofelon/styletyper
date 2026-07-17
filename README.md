@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/node-%E2%89%A5%2020-brightgreen" alt="Node >= 20">
 </p>
 
-**Typed CSS Modules, zero effort.** Save a stylesheet — the types are already
+**Typed CSS Modules, zero effort.** Save a stylesheet and types automatically generate.
 there.
 
 <p align="center">
