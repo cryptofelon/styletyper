@@ -15,7 +15,6 @@
 </p>
 
 **Typed CSS Modules, zero effort.** Save a stylesheet and types automatically generate.
-there.
 
 <p align="center">
   <img src="./docs/assets/demo.svg" width="720" alt="Animated demo: SCSS class names autocomplete in a TSX file; a typo gets a red squiggle with a TypeScript error; F12 jumps to the .button rule in the .scss; then a brand-new Card.module.scss is saved with the watcher running — Card.module.scss.d.ts appears in the file explorer instantly and styles.cardWide autocompletes with no codegen step">
