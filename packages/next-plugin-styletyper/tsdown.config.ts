@@ -8,6 +8,9 @@ export default defineConfig({
 	entry: ["src/index.ts"],
 	format: ["esm", "cjs"],
 	outExtensions: (ctx) => ({ js: ctx.format === "cjs" ? ".cjs" : ".js" }),
+	outputOptions: {
+		exports: "named",
+	},
 	platform: "node",
 	target: "node20",
 	dts: true,
