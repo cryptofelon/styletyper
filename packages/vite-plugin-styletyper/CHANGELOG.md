@@ -1,5 +1,11 @@
 # vite-plugin-styletyper
 
+## 0.2.2
+
+### Patch Changes
+
+- 8e8f945: Fail an otherwise-successful Vite production build when any CSS Module cannot generate its declaration pair. Vite's own CSS errors remain authoritative for imported stylesheets.
+
 ## 0.2.1
 
 ### Patch Changes
