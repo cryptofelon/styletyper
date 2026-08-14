@@ -1,21 +1,20 @@
 # Benchmarks
 
-Receipts for the performance claims in the root README: a committed,
-deterministic harness anyone can re-run with one command. Nothing here runs in
-CI — shared runners produce garbage numbers; run it on quiet local hardware.
+The harness measures end-to-end CLI time, including startup, on deterministic
+local fixtures. It runs locally rather than in CI because shared-runner noise
+would make small timing differences misleading.
 
 ## Reproduce
 
 ```sh
-pnpm install && pnpm -r build            # from the repo root
+pnpm install && pnpm -r build              # repository root
 pnpm --filter styletyper-bench bench       # full matrix → bench/results/RESULTS.md
 pnpm --filter styletyper-bench bench:watch-latency
 ```
 
-Requires [hyperfine](https://github.com/sharkdp/hyperfine) (`brew install
-hyperfine`). Fixtures are generated locally and gitignored; results
-(`bench/results/`) are committed as the snapshot of record, and the tables
-below mirror them.
+[hyperfine](https://github.com/sharkdp/hyperfine) is required. Fixtures are
+generated locally and gitignored. `bench/results/` contains the committed
+snapshot mirrored below.
 
 ## Methodology
 
@@ -38,7 +37,7 @@ below mirror them.
 - The runner records the 1-minute load average before every cell and **waits
   for load < 6** before measuring; anything suspicious was re-run.
 
-## Fairness footnotes (read before quoting numbers)
+## Workload differences
 
 The tools do **not** do identical work — the deltas below overstate or
 understate honestly:

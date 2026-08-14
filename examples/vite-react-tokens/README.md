@@ -1,67 +1,84 @@
-# Example: Vite + React + design tokens
+# Vite + React design-token example
 
-A real-world setup: a React app whose styling runs through a design-token SCSS
-architecture — central tokens injected everywhere, shared mixins, BEM-ish class
-names — with every `*.module.scss` fully typed by
-[`vite-plugin-styletyper`](https://github.com/cryptofelon/styletyper/tree/main/packages/vite-plugin-styletyper).
-The plugin takes **zero options**; everything below it needs is read from
-`vite.config.ts` itself.
+A runnable React app with shared SCSS tokens, opt-in mixins, BEM-style class
+names, and typed CSS Modules. `vite-plugin-styletyper` receives no options; it
+mirrors the relevant settings from [`vite.config.ts`](./vite.config.ts).
 
 <p align="center">
-  <img src="./screenshot.png" width="720" alt="The running example: a featured card with the rose token accent explaining the additionalData injection, a second card demonstrating styles.cardFeatured (the camelCase alias of card--featured), and tone-mapped buttons plus an accent badge generated from the token maps">
+  <img src="./screenshot.png" width="720" alt="Cards, token-mapped buttons, and an accent badge rendered by the example app">
 </p>
 
-## The token architecture
+## How the styles fit together
 
-- **`src/styles/_tokens.scss`** — colors (accent `#d6337f`), a spacing scale,
-  radii, plus `$tones` and `$radii` maps. Injected into every stylesheet, so no
-  module ever imports it.
-- **`src/styles/_mixins.scss`** — `focus-ring` and `surface`, built on the
-  tokens. Not injected; stylesheets opt in with `@use "mixins" as m;`.
-- **`src/components/*.module.scss`** — BEM-ish names (`.card`,
-  `.card--featured`, `.card__title`) consuming tokens and mixins.
+### Tokens are available everywhere
 
-## What styletyper reads from `vite.config.ts`
+[`src/styles/_tokens.scss`](./src/styles/_tokens.scss) defines the shared color,
+spacing, radius, and tone values. Vite's string `additionalData` prepends this
+line to every SCSS entry it compiles:
 
-- **`css.preprocessorOptions.scss.additionalData: '@use "tokens" as *;'`** —
-  Vite prepends this to every `.scss` compile, so `$accent` and friends exist
-  everywhere for free. The plugin (vite-plugin-styletyper 0.2.0+) **replays the
-  same prelude** into its own Sass compile — without the replay, every module
-  would fail type generation with "Undefined variable".
-- **`css.preprocessorOptions.scss.loadPaths`** — makes the bare `@use "tokens"`
-  / `@use "mixins"` specifiers resolve into `src/styles`. styletyper passes the
-  same load paths through, so explicit `@use "mixins" as m;`
-  (`Card.module.scss`) resolves identically in both compiles.
-- **`css.modules.localsConvention: "camelCase"`** — Vite exports camelCase
-  aliases alongside the original keys, and styletyper mirrors that:
-  `styles.cardFeatured` (alias of `"card--featured"`) and `styles.cardTitle`
-  (alias of `"card__title"` — underscores camelize too, styletyper 0.3.0+) are
-  typed and real. The originals stay typed as well, which is what makes the
-  dynamic lookup in `Badge.tsx` (`` styles[`badge--${tone}`] ``) typecheck.
+```scss
+@use "tokens" as *;
+```
 
-## Run it
+As a result, CSS Modules can use token variables without repeating a tokens
+import. styletyper replays the same string before its own SCSS compilation, so
+type generation sees exactly the globals that Vite sees.
+
+### Mixins stay opt-in
+
+[`src/styles/_mixins.scss`](./src/styles/_mixins.scss) contains reusable behavior
+rather than global values. A module chooses it explicitly with
+`@use "mixins" as m;`, as
+[`Card.module.scss`](./src/components/Card.module.scss) does. The mixins partial
+imports tokens for itself because Vite's injected prelude applies to the SCSS
+entry being compiled, not independently to partials loaded through `@use`.
+
+### `loadPaths` makes bare imports portable
+
+The config adds `src/styles` to Sass's import search path. That lets a module at
+any nesting depth write `@use "tokens"` or `@use "mixins"` instead of a relative
+path whose number of `../` segments depends on the module's location. The
+example resolves that directory to an absolute path so launching Vite from a
+different working directory does not change the lookup. styletyper receives the
+same `loadPaths`, so both Sass compilations resolve bare imports identically.
+
+### Runtime names and types agree
+
+`css.modules.localsConvention: "camelCase"` tells Vite to expose camelCase
+aliases at runtime while retaining the original names. styletyper mirrors that
+shape: `card--featured` is available as both `styles["card--featured"]` and
+`styles.cardFeatured`, while `card__title` also has the `styles.cardTitle` alias.
+
+## Why one module is unimported
+
+No component imports
+[`Unused.module.scss`](./src/components/Unused.module.scss). Vite therefore has
+no reason to compile or bundle it, but `vite build` still asks styletyper to type
+it during the full project scan. The module uses injected tokens without its own
+import, so its generated declaration demonstrates both behaviors at once: the
+scan reaches beyond Vite's import graph, and string `additionalData` is replayed
+there too.
+
+## Run
 
 ```sh
-pnpm install && pnpm build     # from the repo root (builds the packages first)
+pnpm install        # repository root
+pnpm build
 pnpm --filter example-vite-react-tokens dev
 ```
 
-Then edit any `*.module.scss` — its `.d.ts` updates on save, typos in
-`styles.*` are red squiggles, and F12 jumps into the `.scss` selector
-(tsserver follows the generated `.d.ts.map` — no editor plugin).
-
 ```sh
-pnpm --filter example-vite-react-tokens build      # types every module upfront, then bundles
-pnpm --filter example-vite-react-tokens typecheck  # tsc against the generated types
+pnpm --filter example-vite-react-tokens build
+pnpm --filter example-vite-react-tokens typecheck
 ```
 
-## Notes
+Edit an imported module to see its declaration update, TypeScript reject a
+missing class, and Go to Definition open the SCSS selector.
 
-- **`src/components/Unused.module.scss` is imported by nothing — on purpose.**
-  `vite build` types it anyway (the plugin's upfront pass covers every module
-  under the root, not just the import graph), and since Vite itself never
-  compiles it, its `.d.ts` existing is direct proof the `additionalData` replay
-  works.
-- The generated `.d.ts` / `.d.ts.map` are **committed here only so they're
-  browsable on GitHub**. In a real project, gitignore them (`*.module.*.d.ts` +
-  `*.module.*.d.ts.map`) — the plugin regenerates them on `dev` and `build`.
+Generated declarations are committed here only for inspection on GitHub. In an
+application they can be gitignored and regenerated by dev and build:
+
+```gitignore
+*.module.*.d.ts
+*.module.*.d.ts.map
+```
