@@ -10,6 +10,9 @@ export default defineConfig({
 	outExtensions: () => ({ js: ".js", dts: ".d.ts" }),
 	entry: ["src/index.ts"],
 	format: ["cjs"],
+	deps: {
+		onlyBundle: false,
+	},
 	platform: "node",
 	target: "node20",
 	dts: true,

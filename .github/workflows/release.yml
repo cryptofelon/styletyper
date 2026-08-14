@@ -32,9 +32,10 @@ jobs:
 
       # Trusted Publishing requires npm >= 11.5.1 (`changeset publish` shells
       # out to `npm publish`, so the npm CLI version is what matters even in
-      # a pnpm repo). Node 24 bundles npm 11, but pin latest to be explicit.
-      - name: Update npm for Trusted Publishing
-        run: npm install -g npm@latest
+      # a pnpm repo). Stay on npm 11 so a new major cannot change publish output
+      # before Changesets supports it.
+      - name: Install npm 11 for Trusted Publishing
+        run: npm install -g npm@11
 
       - name: Install
         run: pnpm install --frozen-lockfile
