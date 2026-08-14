@@ -2,30 +2,31 @@
 
 > Retired before release. This package is not published.
 
-styletyper's generated declaration maps already give every tsserver editor
-native Go to Definition from `styles.button` to the stylesheet. No TypeScript
-language-service plugin, `tsconfig.json` entry, or workspace TypeScript switch
-is required.
+A TypeScript language-service plugin is unnecessary for styletyper's core
+navigation. tsserver follows the generated declaration maps from
+`styles.button` to CSS, SCSS, and indented-Sass selectors without a
+`tsconfig.json` plugin entry or editor-specific setup.
 
-## Why the code remains
+## Why it was retired
 
 The original implementation assumed tsserver would not follow a declaration
-map into `.scss`. That assumption was wrong. tsserver accepts any mapped source
-extension; it rejects maps that inline `sourcesContent`. styletyper stopped
-inlining source content and now verifies native navigation with a real tsserver
-integration test:
+map into `.scss`. The real-tsserver integration test now verifies navigation
+into `.scss`, `.css`, `.sass`, and an imported SCSS partial. The map contract
+also deliberately omits `sourcesContent`, because TypeScript refuses to follow
+declaration maps that inline source content.
 
 - [`tsserver.integration.test.ts`](https://github.com/cryptofelon/styletyper/blob/main/packages/styletyper/test/tsserver.integration.test.ts)
 - [`map-contract.test.ts`](https://github.com/cryptofelon/styletyper/blob/main/packages/styletyper/test/map-contract.test.ts)
 
-The retained reference plugin remaps definitions from
-`X.module.scss.d.ts` through `X.module.scss.d.ts.map` to the stylesheet. Its
-tests keep the implementation and file contract honest. The reserved package
-name may later hold opt-in editor features such as rename, references, or
-unused-class diagnostics; those do not belong in the generator.
+## Why the code remains
 
-Credit: [happy-css-modules](https://github.com/mizdra/happy-css-modules) proved
-the native declaration-map path earlier.
+The reference plugin remaps a definition from `X.module.scss.d.ts`, through its
+sibling `X.module.scss.d.ts.map`, to the stylesheet. Its tests continue to pin
+that implementation and the generated-file contract, even though normal
+styletyper users do not load the plugin.
+
+[happy-css-modules](https://github.com/mizdra/happy-css-modules) demonstrated the
+native declaration-map approach before styletyper adopted it.
 
 ## License
 

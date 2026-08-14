@@ -1,20 +1,20 @@
 # Benchmarks
 
-Reproducible evidence for the root README's performance claims. The harness is
-deterministic and runs locally; shared CI runners are too noisy for useful
-comparisons.
+The harness measures end-to-end CLI time, including startup, on deterministic
+local fixtures. It runs locally rather than in CI because shared-runner noise
+would make small timing differences misleading.
 
 ## Reproduce
 
 ```sh
-pnpm install && pnpm -r build            # from the repo root
+pnpm install && pnpm -r build              # repository root
 pnpm --filter styletyper-bench bench       # full matrix → bench/results/RESULTS.md
 pnpm --filter styletyper-bench bench:watch-latency
 ```
 
-Requires [hyperfine](https://github.com/sharkdp/hyperfine). Fixtures are local
-and gitignored. `bench/results/` is the committed result snapshot mirrored
-below.
+[hyperfine](https://github.com/sharkdp/hyperfine) is required. Fixtures are
+generated locally and gitignored. `bench/results/` contains the committed
+snapshot mirrored below.
 
 ## Methodology
 

@@ -1,8 +1,10 @@
 # CLI-only example
 
-Typed SCSS Modules in a plain TypeScript project: no Vite, Next.js, or bundler
-plugin. The `styletyper` CLI writes declarations for TypeScript and declaration
-maps for native Go to Definition.
+Typed SCSS Modules in a plain TypeScript project, without Vite, Next.js, or a
+bundler plugin. The `styletyper` CLI writes declarations for TypeScript and maps
+for native Go to Definition.
+
+## Run
 
 ```sh
 pnpm install                            # repository root
@@ -11,24 +13,29 @@ pnpm --filter example-cli-only gen
 pnpm --filter example-cli-only typecheck
 ```
 
-## Files
+`package.json` also includes `gen:watch` for regeneration on save.
 
-| Path | Purpose |
+## How the example works
+
+| Path | Role |
 |---|---|
-| `package.json` | One-shot `gen` and watched `gen:watch` scripts. |
-| `styletyper.config.mjs` | Optional `camelCase` setting. CLI flags still override it. |
-| `src/Card.module.scss` | Nested BEM selectors. |
-| `src/Card.module.scss.d.ts` and map | Generated output, committed only for GitHub inspection. |
-| `src/index.ts` | Typed stylesheet import. |
+| `styletyper.config.mjs` | Supplies a persistent `camelCase` default; CLI flags can override it. |
+| `src/Card.module.scss` | Defines nested BEM selectors. |
+| `src/Card.module.scss.d.ts` and map | Generated output, committed for GitHub inspection. |
+| `src/index.ts` | Imports the stylesheet with typed class keys. |
 
-Most projects need no config file. The default emits original class names. This
-example selects `camelCase` to match a hypothetical bundler with the same
-runtime convention.
+The config file is optional. Without one, styletyper emits original class names.
+This example selects `camelCase` so `&--featured` also appears as
+`styles.cardFeatured`, demonstrating how a CLI project can match a bundler that
+uses the same runtime convention.
 
-Real projects should gitignore generated files and run styletyper before their
+In an application, generated files can be ignored and recreated before the
 build:
 
 ```gitignore
 *.module.*.d.ts
 *.module.*.d.ts.map
 ```
+
+See the [`styletyper` CLI guide](../../packages/styletyper/README.md) for every
+flag, config-file precedence, and the programmatic API.

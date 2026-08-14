@@ -14,10 +14,10 @@
   <img src="https://img.shields.io/badge/node-%E2%89%A5%2020-brightgreen" alt="Node >= 20">
 </p>
 
-**Typed CSS Modules with native Go to Definition.** styletyper writes a precise
-`.d.ts` and declaration map beside each `*.module.{scss,css,sass}` file.
-Autocomplete, missing-class errors, and F12 navigation work in any tsserver
-editor without an editor plugin.
+**Typed CSS Modules with native Go to Definition.** styletyper generates a
+precise `.d.ts` and declaration map beside each `*.module.{scss,css,sass}` file.
+Class names autocomplete, missing classes fail TypeScript, and F12 opens the
+source selector in any tsserver editor—without an editor plugin.
 
 <p align="center">
   <img src="./docs/assets/demo.svg" width="720" alt="SCSS class autocomplete, a TypeScript error for a typo, Go to Definition into the stylesheet, and automatic declaration generation on save">
@@ -26,21 +26,24 @@ editor without an editor plugin.
 ```ts
 import styles from "./Button.module.scss";
 
-styles.button;  // typed
-styles.primary; // typed
-styles.buton;   // TypeScript error
+styles.button;  // ✅ autocompletes
+styles.primary; // ✅ typed from the stylesheet
+styles.buton;   // ❌ TypeScript error: did you mean "button"?
 // F12 on styles.button opens the .button selector.
 ```
 
-## Choose one integration
+## Get started
 
-| Project | Install | Configure |
-|---|---|---|
-| Vite | `pnpm add -D vite-plugin-styletyper` | Add `styletyper()` to `vite.config.ts`. Do not install `styletyper` separately. |
-| Next.js | `pnpm add -D next-plugin-styletyper` | Wrap `next.config` with `withStyletyper`. |
-| Other tools / plain TypeScript | `pnpm add -D styletyper` | Run the CLI or use the programmatic API. |
+Each integration package includes the `styletyper` engine. Its guide covers the
+complete setup, defaults, options, and lifecycle for that environment.
 
-### Vite
+| Project | Package guide |
+|---|---|
+| Vite | [`vite-plugin-styletyper`](./packages/vite-plugin-styletyper/README.md) |
+| Next.js | [`next-plugin-styletyper`](./packages/next-plugin-styletyper/README.md) |
+| Other build tools or plain TypeScript | [`styletyper` CLI and API](./packages/styletyper/README.md) |
+
+A minimal Vite setup is one plugin call:
 
 ```ts
 // vite.config.ts
@@ -50,89 +53,70 @@ import styletyper from "vite-plugin-styletyper";
 export default defineConfig({ plugins: [styletyper()] });
 ```
 
-The plugin reads Vite's `loadPaths`, string `additionalData`, and
-`css.modules.localsConvention`. Dev generation stays live on add, edit, and
-delete. A production build fails if any module cannot produce both generated
-files, including modules outside Vite's import graph.
+The [Vite package guide](./packages/vite-plugin-styletyper/README.md) documents
+its Vite-config mirroring, all plugin defaults, and strict build behavior.
 
-### Next.js
-
-```js
-// next.config.mjs
-import withStyletyper from "next-plugin-styletyper";
-
-export default withStyletyper({ /* your Next config */ });
-```
-
-### CLI
-
-```sh
-styletyper src
-styletyper src --watch
-```
-
-See the integration-specific README for options and edge cases:
-
-- [`vite-plugin-styletyper`](./packages/vite-plugin-styletyper)
-- [`next-plugin-styletyper`](./packages/next-plugin-styletyper)
-- [`styletyper` CLI and API](./packages/styletyper)
-
-## Generated files
+## What it generates
 
 For `Button.module.scss`, styletyper writes:
 
-- `Button.module.scss.d.ts` — exact runtime keys.
-- `Button.module.scss.d.ts.map` — navigation back to selectors.
+- `Button.module.scss.d.ts` — the CSS Module's runtime keys.
+- `Button.module.scss.d.ts.map` — mappings from those keys to source selectors.
 
-They are compile-time artifacts and are never bundled. Regenerate them in dev
-and build rather than committing them:
+These are compile-time artifacts, not application code. Most projects regenerate
+them during development and builds instead of committing them:
 
 ```gitignore
 *.module.*.d.ts
 *.module.*.d.ts.map
 ```
 
-## Guarantees
+## Why styletyper
 
 - **Runtime-sound keys.** Defaults match unconfigured Vite, css-loader, and
-  Next.js. Configured Vite `localsConvention` values are mirrored.
-- **Native navigation.** Declaration maps take tsserver directly to flat,
-  nested, BEM, and imported-partial selectors where Sass provides a mapping.
-- **Mixed syntax.** `.scss`, `.css`, and indented `.sass` can coexist.
-- **Clean lifecycle.** New modules are typed immediately; deleted modules lose
-  their generated files; unchanged modules use a persistent content cache.
-- **No runtime cost.** The engine and generated files never enter application
-  bundles.
+  Next.js. The Vite plugin mirrors supported `localsConvention` settings.
+- **Native navigation.** Declaration maps take tsserver to flat, nested, BEM,
+  and imported-partial selectors when Sass provides a source mapping.
+- **Mixed syntax.** `.scss`, `.css`, and indented `.sass` modules can coexist.
+- **Clean lifecycle.** Integrations generate new modules, remove declarations
+  for deleted modules, and cache unchanged inputs.
+- **No runtime cost.** The engine and generated declarations stay out of the
+  application bundle.
 
-## Performance
+## Benchmarks
 
-The committed benchmark harness measures the full CLI process, including
-startup. On the recorded Apple Silicon run, styletyper generated 1,000 SCSS
-modules in 923 ms cold and rechecked them in 94 ms unchanged. It led every cold
-and warm generation comparison in that run.
+The committed harness measures the full CLI process, including startup. This
+snapshot is the styletyper SCSS result for 20 classes per file on Apple Silicon:
 
-Read the full methodology, versions, ranges, and reproducible commands in
-[`bench/README.md`](./bench/README.md). Performance claims without that context
-are incomplete.
+| Files | Cold generation | Unchanged rerun |
+|---:|---:|---:|
+| 10 | 214 ms | 55 ms |
+| 50 | 245 ms | 56 ms |
+| 200 | 358 ms | 63 ms |
+| 1,000 | 923 ms | 94 ms |
+| 2,000 | 2,306 ms | 133 ms |
+
+See [`bench/README.md`](./bench/README.md) for the dated environment, measured
+ranges, workload differences, full comparisons, and reproduction commands.
 
 ## Packages
 
 | Package | Purpose |
 |---|---|
-| [`vite-plugin-styletyper`](./packages/vite-plugin-styletyper) | Vite integration; the Vite front door. |
+| [`vite-plugin-styletyper`](./packages/vite-plugin-styletyper) | Vite integration. |
 | [`next-plugin-styletyper`](./packages/next-plugin-styletyper) | Next.js integration for webpack and Turbopack. |
 | [`styletyper`](./packages/styletyper) | CLI and programmatic engine for other environments. |
-| [`typescript-plugin-styletyper`](./packages/typescript-plugin-styletyper) | Unpublished retired reference; native declaration maps made it unnecessary. |
+| [`typescript-plugin-styletyper`](./packages/typescript-plugin-styletyper) | Unpublished reference implementation; native declaration maps made it unnecessary. |
 
 ## Examples
 
-- [`examples/vite-app`](./examples/vite-app) — minimal Vite + vanilla TypeScript.
-- [`examples/vite-react-tokens`](./examples/vite-react-tokens) — Vite + React,
-  injected tokens, load paths, and camelCase mirroring.
+- [`examples/vite-app`](./examples/vite-app) — Vite with vanilla TypeScript.
+- [`examples/vite-react-tokens`](./examples/vite-react-tokens) — Vite, React,
+  injected tokens, load paths, and camelCase aliases.
 - [`examples/nextjs-app`](./examples/nextjs-app) — Next.js App Router.
-- [`examples/cli-only`](./examples/cli-only) — CLI generation without Vite or Next.
+- [`examples/cli-only`](./examples/cli-only) — CLI generation without a framework plugin.
 
-Implementation details, compatibility, cache behavior, and source-map design:
+For compatibility, cache behavior, resolution, and source-map details, see
 [`docs/details.md`](./docs/details.md).
 
 ## Contributing
