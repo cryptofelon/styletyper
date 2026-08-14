@@ -1,8 +1,8 @@
 # Benchmarks
 
-Receipts for the performance claims in the root README: a committed,
-deterministic harness anyone can re-run with one command. Nothing here runs in
-CI — shared runners produce garbage numbers; run it on quiet local hardware.
+Reproducible evidence for the root README's performance claims. The harness is
+deterministic and runs locally; shared CI runners are too noisy for useful
+comparisons.
 
 ## Reproduce
 
@@ -12,10 +12,9 @@ pnpm --filter styletyper-bench bench       # full matrix → bench/results/RESUL
 pnpm --filter styletyper-bench bench:watch-latency
 ```
 
-Requires [hyperfine](https://github.com/sharkdp/hyperfine) (`brew install
-hyperfine`). Fixtures are generated locally and gitignored; results
-(`bench/results/`) are committed as the snapshot of record, and the tables
-below mirror them.
+Requires [hyperfine](https://github.com/sharkdp/hyperfine). Fixtures are local
+and gitignored. `bench/results/` is the committed result snapshot mirrored
+below.
 
 ## Methodology
 
@@ -38,7 +37,7 @@ below mirror them.
 - The runner records the 1-minute load average before every cell and **waits
   for load < 6** before measuring; anything suspicious was re-run.
 
-## Fairness footnotes (read before quoting numbers)
+## Workload differences
 
 The tools do **not** do identical work — the deltas below overstate or
 understate honestly:

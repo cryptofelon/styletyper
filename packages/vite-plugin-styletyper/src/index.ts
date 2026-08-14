@@ -1,3 +1,4 @@
+import { stat } from "node:fs/promises";
 import path from "node:path";
 import {
 	cleanOrphanDts,
@@ -50,9 +51,12 @@ export interface StyletyperPluginOptions {
  * (imported or not) and sweeps orphaned typings of deleted stylesheets; under
  * `vite dev` the same pass runs without blocking server startup, and the
  * watcher keeps typings in sync on file add/delete. Pure side-effect: it never
- * rewrites the CSS (returns `null` from `transform`), so Vite's own CSS
- * pipeline is untouched — and a stylesheet that fails to compile never fails
- * the build here (Vite's CSS pipeline reports the same error with better UX).
+ * rewrites CSS, so Vite's CSS pipeline remains authoritative.
+ *
+ * Development generation errors are logged without stopping the server.
+ * Production builds fail after Vite finishes only when Vite has not already
+ * reported an error, preserving Vite's richer CSS diagnostics while preventing
+ * a successful build with missing declarations.
  *
  * The plugin `name` ("styletyper") is stable so consumers can find or prune it
  * in a derived Vite config.
@@ -68,6 +72,8 @@ export function styletyper(options: StyletyperPluginOptions = {}): Plugin {
 	// files Vite transforms this process (finite per project); it dies with the
 	// dev/build process, so no eviction is needed.
 	const packageDirCache = new Map<string, string>();
+	const buildFailures = new Map<string, unknown>();
+	const BUILD_SCAN_FAILURE = "<stylesheet scan>";
 
 	// The workspace root (nearest lockfile / `.git` / workspace manifest), found
 	// once and reused as the upper bound for nearestPackageDir so the walk never
@@ -127,9 +133,9 @@ export function styletyper(options: StyletyperPluginOptions = {}): Plugin {
 	};
 
 	// The single generation path (transform, upfront pass, and watcher `add` all
-	// route through it). Never throws: a stylesheet that fails to compile is
-	// logged and skipped — Vite's own CSS pipeline reports the same compile error
-	// with proper formatting, and type generation must never take the build down.
+	// route through it). Development stays available after an error. Production
+	// remembers every failure and retries imported modules during transform; only
+	// unresolved failures can take down an otherwise-successful build.
 	const generateFor = async (file: string): Promise<boolean> => {
 		try {
 			const packageDir = await resolvePackageDir(file);
@@ -143,8 +149,19 @@ export function styletyper(options: StyletyperPluginOptions = {}): Plugin {
 				silenceDeprecations: options.silenceDeprecations,
 				cache: await getCache(packageDir),
 			});
+			if (command === "build") {
+				const outputs = await Promise.all([
+					stat(`${file}.d.ts`),
+					stat(`${file}.d.ts.map`),
+				]);
+				if (outputs.some((output) => !output.isFile())) {
+					throw new Error(`generated declarations are not files: ${file}`);
+				}
+				buildFailures.delete(file);
+			}
 			return true;
 		} catch (err) {
+			if (command === "build") buildFailures.set(file, err);
 			logError(err);
 			return false;
 		}
@@ -217,13 +234,15 @@ export function styletyper(options: StyletyperPluginOptions = {}): Plugin {
 			}
 		},
 		async buildStart() {
-			// `vite build`: type everything upfront so modules that are never
-			// imported (yet) still get declarations, and stale ones are swept. Dev
-			// runs the same pass from configureServer without blocking startup.
+			// Defer plugin failure until buildEnd. An imported broken stylesheet then
+			// reaches Vite's CSS pipeline, whose source diagnostics are more useful.
+			// An unimported broken stylesheet still fails an otherwise-green build.
 			if (!enabled || command !== "build") return;
+			buildFailures.clear();
 			try {
 				await typeAll();
 			} catch (err) {
+				buildFailures.set(BUILD_SCAN_FAILURE, err);
 				logError(err);
 			}
 		},
@@ -264,7 +283,7 @@ export function styletyper(options: StyletyperPluginOptions = {}): Plugin {
 			if (await generateFor(file)) scheduleSave();
 			return null;
 		},
-		async buildEnd() {
+		async buildEnd(buildError?: Error) {
 			// Flush every content cache to disk so the next process starts warm, then
 			// tear down the embedded-Sass process. In dev the compiler is recreated
 			// lazily on the next change.
@@ -274,6 +293,21 @@ export function styletyper(options: StyletyperPluginOptions = {}): Plugin {
 			}
 			await saveAll();
 			await disposeCompiler();
+
+			if (
+				enabled &&
+				command === "build" &&
+				!buildError &&
+				buildFailures.size > 0
+			) {
+				const details = [...buildFailures].map(([file, err]) => {
+					const message = err instanceof Error ? err.message : String(err);
+					return `- ${file}: ${message}`;
+				});
+				this.error(
+					`[styletyper] declaration generation failed for ${buildFailures.size} stylesheet(s):\n${details.join("\n")}`,
+				);
+			}
 		},
 	};
 }

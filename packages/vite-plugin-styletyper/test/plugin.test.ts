@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { ResolvedConfig } from "vite";
+import { build, type ResolvedConfig } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { disposeCompiler } from "styletyper";
 import styletyperDefault, { styletyper } from "../src/index";
@@ -40,7 +40,7 @@ function hooks(plugin: ReturnType<typeof styletyper>) {
 		buildStart: () => Promise<void>;
 		configureServer: (server: unknown) => void;
 		transform: (code: string, id: string) => Promise<unknown>;
-		buildEnd: () => Promise<void>;
+		buildEnd: (error?: Error) => Promise<void>;
 	};
 }
 
@@ -239,6 +239,69 @@ describe("styletyper() Vite plugin", () => {
 		} finally {
 			log.mockRestore();
 			rmSync(devDir, { recursive: true, force: true });
+		}
+	});
+
+	it("fails an otherwise-green build when an unimported module cannot be typed", async () => {
+		const buildDir = mkdtempSync(path.join(tmpdir(), "styletyper-build-"));
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		try {
+			writeFileSync(
+				path.join(buildDir, "index.html"),
+				'<script type="module" src="/src.ts"></script>',
+			);
+			writeFileSync(path.join(buildDir, "src.ts"), "console.log('ok');\n");
+			const broken = path.join(buildDir, "Broken.module.scss");
+			writeFileSync(broken, ".broken {\n\tcolor: ;\n}\n");
+
+			await expect(
+				build({
+					root: buildDir,
+					logLevel: "silent",
+					plugins: [styletyper()],
+				}),
+			).rejects.toThrow("declaration generation failed for 1 stylesheet");
+			expect(existsSync(`${broken}.d.ts`)).toBe(false);
+		} finally {
+			error.mockRestore();
+			rmSync(buildDir, { recursive: true, force: true });
+		}
+	});
+
+	it("preserves Vite's CSS error instead of replacing it with the deferred failure", async () => {
+		const buildDir = mkdtempSync(path.join(tmpdir(), "styletyper-build-"));
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		try {
+			writeFileSync(
+				path.join(buildDir, "index.html"),
+				'<script type="module" src="/src.ts"></script>',
+			);
+			writeFileSync(
+				path.join(buildDir, "src.ts"),
+				'import "./Broken.module.scss";\n',
+			);
+			writeFileSync(
+				path.join(buildDir, "Broken.module.scss"),
+				".broken {\n\tcolor: ;\n}\n",
+			);
+
+			let buildError: unknown;
+			try {
+				await build({
+					root: buildDir,
+					logLevel: "silent",
+					plugins: [styletyper()],
+				});
+			} catch (err) {
+				buildError = err;
+			}
+			expect(buildError).toBeInstanceOf(Error);
+			expect((buildError as Error).message).not.toContain(
+				"declaration generation failed",
+			);
+		} finally {
+			error.mockRestore();
+			rmSync(buildDir, { recursive: true, force: true });
 		}
 	});
 });
